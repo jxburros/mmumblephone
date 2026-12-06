@@ -356,7 +356,7 @@ if(WIN32)
   set(CPACK_PACKAGE_INSTALL_DIRECTORY "mmumblephone")
   set(CPACK_NSIS_PACKAGE_NAME "mmumblephone ${CPACK_PACKAGE_VERSION}")
   set(CPACK_NSIS_DISPLAY_NAME "mmumblephone")
-  set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/jxburros/mm_manager")
+  set(CPACK_NSIS_URL_INFO_ABOUT "https://github.com/jxburros/mmumblephone")
   set(CPACK_NSIS_INSTALLED_ICON_NAME "bin\\\\mm_gui.exe")
   set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
   # Start menu shortcut to the control panel (bin/mm_gui.exe).
