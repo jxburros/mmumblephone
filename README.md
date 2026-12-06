@@ -43,7 +43,7 @@ The design borrows from software fax over IP (spandsp, iaxmodem, t38modem):
 
 ## The control panel: no terminal needed
 
-Download it from the [releases page](https://github.com/jxburros/mm_manager/releases), under **Assets**:
+Download it from the [releases page](https://github.com/jxburros/mmumblephone/releases), under **Assets**:
 
 * **Windows:** `mmumblephone-<version>-win64.exe` is an installer. Run it, then start **mmumblephone control panel** from the Start menu or the desktop. Windows may say "Windows protected your PC", because the installer isn't signed: choose *More info*, then *Run anyway*. (`…-win64.zip` is the same thing to unpack and run from any folder, without installing.)
 * **macOS and Linux:** unpack the `.tar.gz` and open `bin/mm_gui`. On a Mac, right-click it and choose *Open* the first time, because it isn't signed.
@@ -201,7 +201,7 @@ mm_manager -S 1000:secret@pbx.example.com -n 1000 -I 120 -U
 
 ## Editing tables in your browser
 
-`html/table_editor.html` replaces hex editing. It is a single page with no build step and no server. Open it in a browser, either from your checkout or [online](https://html-preview.github.io/?url=https://github.com/jxburros/mm_manager/blob/main/html/table_editor.html). Your files stay in the browser and are written only when you press save. Served by `mm_gui` instead (see [the control panel](#the-control-panel-no-terminal-needed)), it reads and writes mm_manager's folder directly, in any browser.
+`html/table_editor.html` replaces hex editing. It is a single page with no build step and no server. Open it in a browser, either from your checkout or [online](https://html-preview.github.io/?url=https://github.com/jxburros/mmumblephone/blob/main/html/table_editor.html). Your files stay in the browser and are written only when you press save. Served by `mm_gui` instead (see [the control panel](#the-control-panel-no-terminal-needed)), it reads and writes mm_manager's folder directly, in any browser.
 
 * **Tables.** Open your `tables/` folder to see `default/`, the model folders and any terminal-specific folders together, or open single `mm_table_XX.bin` files. Each table that mm_manager reads from disk has its own form, with labelled fields, flags as checkboxes, phone numbers as digits, prices in dollars and times in seconds:
   * feature configuration, user interface parameters, coin validation and smart card parameters

@@ -2667,7 +2667,7 @@ static void api_phone_rename(request_t *req) {
  * else (the tests use a local server).
  * --------------------------------------------------------------------- */
 
-#define UPDATE_REPO         "jxburros/mm_manager"
+#define UPDATE_REPO         "jxburros/mmumblephone"
 #define UPDATE_API          "https://api.github.com/repos/" UPDATE_REPO "/releases?per_page=100"
 #define UPDATE_DOWNLOAD     "https://github.com/" UPDATE_REPO "/releases/download"
 #define UPDATE_DIR          ".mm_gui/update"

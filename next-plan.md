@@ -46,7 +46,7 @@ Elcotel already has public configuration-file tools in \[elcotel-playground\](ht
 
 
 
-   For the existing Nortel implementation, preserve working configurations and run the documented software checks. Verify SIP communication, programming, updates, and reporting against actual phones. The fork currently documents hardware-testing gaps in its software modem and experimental update behavior. \[Existing limitations\](https://github.com/jxburros/mm\_manager#status-and-limitations)
+   For the existing Nortel implementation, preserve working configurations and run the documented software checks. Verify SIP communication, programming, updates, and reporting against actual phones. The fork currently documents hardware-testing gaps in its software modem and experimental update behavior. \[Existing limitations\](https://github.com/jxburros/mmumblephone#status-and-limitations)
 
 
 

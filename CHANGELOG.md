@@ -1,5 +1,9 @@
 # Changelog
 
+### 0.5.5: the repository is now jxburros/mmumblephone
+
+- The GitHub repository was renamed from `jxburros/mm_manager` to `jxburros/mmumblephone`. The update center (`UPDATE_REPO` in `src/mm_gui.c`), the installer's about link and the README links ask for the new name. GitHub redirects the old name, so 0.5.4's update center keeps working as long as no repository is created at the old name.
+
 ### 0.5.4: update center, releases build on GCC 15
 
 - An update center in the control panel, under manager → updates. It lists the releases on GitHub that are newer than the installed version, and installs the one you pick: any newer version, never an older one or the same one (mm_gui checks this itself, not only the page). The package is checked against the release's `SHA256SUMS.txt` and the new mm_gui is test-run before anything is replaced; a failed install puts back what it changed. Installed tables and config you may have edited are kept. Then mm_gui restarts as the new version on the same port. Windows installs from the installer get the new installer instead. Previews are listed only on request. See README → Updates.
