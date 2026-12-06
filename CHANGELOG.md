@@ -1,5 +1,21 @@
 # Changelog
 
+### 0.6.0: an easier control panel
+
+- **manager** now holds everything about mm_manager itself: *Run mm_manager* (or *Command line* without mm_gui), then connection, numbers & codes, calling in & updates, sending tables, logs & debugging and ROM versions, followed by the records from every phone and the control panel's own pages (updates, accounts, working folder, about & quit). **global** keeps only what the phones get: the setting groups for every phone and the whole-table tools (saved configurations, table generators, table files). A page you had open under global, and old links to one, open it under manager.
+- A getting-started checklist: how payphones reach the manager, the number they dial, starting mm_manager, the first call-in. It is in the welcome screen, and on the empty phones page and *Run mm_manager* until every step is done; each step ticks itself off.
+- *start mm_manager* is greyed out while a setting it needs is missing or wrong, and each problem in the list above it is a link that opens the page and puts the cursor in the field. Before, it asked "start anyway?".
+- *test the connection* under manager → connection, and `mm_manager -T`: register once with the SIP settings, say whether the registrar accepted, refused or ignored it, and sign off. It uses any free local port, so it doesn't clash with anything on 5060.
+- The SIP password can be remembered on this computer (admins, opt-in): `mm_gui` keeps it in `.mm_gui/sip_password`, owner-only where the system allows, gives it to mm_manager when a start doesn't bring one, and never sends it back to a browser. New `/api/sippass` call; `tests/test_gui_accounts.py` covers it.
+- **find a setting** at the top searches the setting groups, every table and field, mm_manager's options, the manager pages and the phones (`/` or Ctrl+K).
+- **● n unsaved** at the top lists the tables with unsaved changes and saves them all; Ctrl+S / ⌘S saves the table on screen.
+- A **view** menu holds the tour, hints, the theme and a new *technical details* switch. With it off (the default), table codes, file names and sizes, manual page numbers and spare bytes are hidden, and list tables' headers are folded away.
+- The page's own yes/no questions, with buttons that say what they do, replace the browser's plain confirm boxes.
+- Phones: a phone's name is saved as soon as you leave the field (before, by a *save settings* button in another card); the terminal ID isn't shown twice when the phone has no name; *remove this phone* moved into the *This phone* card. Terminal ID fields accept spaces, dashes and brackets and count the digits as you type.
+- Pages for all phones no longer show a yellow "no phone gets this file" warning when there are no phones yet.
+- Navigation labels use one style (sentence case); toasts close when clicked.
+- On narrow screens the header is compact and the four places become a bar along the bottom.
+
 ### 0.5.5: the repository is now jxburros/mmumblephone
 
 - The GitHub repository was renamed from `jxburros/mm_manager` to `jxburros/mmumblephone`. The update center (`UPDATE_REPO` in `src/mm_gui.c`), the installer's about link and the README links ask for the new name. GitHub redirects the old name, so 0.5.4's update center keeps working as long as no repository is created at the old name.

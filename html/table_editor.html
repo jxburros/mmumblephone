@@ -647,12 +647,90 @@ dialog .btns { margin-top: 1.25rem; justify-content: flex-end; }
 
 /* ---- toasts ---- */
 .toasts { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; pointer-events: none; z-index: 25; }
-.toast { pointer-events: auto; max-width: 27.5rem; margin-bottom: 1.125rem; animation: pop 240ms cubic-bezier(.34, 1.56, .64, 1); transform-origin: 85% 100%; }
+.toast { pointer-events: auto; cursor: pointer; max-width: 27.5rem; margin-bottom: 1.125rem; animation: pop 240ms cubic-bezier(.34, 1.56, .64, 1); transform-origin: 85% 100%; }
 @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .wobble { animation: wobble 2.4s ease-in-out infinite; }
 @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
 
 footer { margin-top: 2rem; color: var(--muted); font-size: 0.8125rem; }
+
+/* ---- the view menu, find a setting, unsaved changes ---- */
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu-panel {
+    position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 15;
+    display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem;
+    width: max-content; min-width: 14rem; padding: 0.75rem;
+    box-shadow: 0.5rem 0.5rem 0 var(--riso-teal);
+}
+.menu-panel .btn { justify-content: flex-start; }
+.finder { position: relative; flex: 0 1 17rem; min-width: 11rem; }
+@media (min-width: 761px) { .masthead > .btns { flex-wrap: nowrap; } .finder { width: 17rem; } }
+details.fold > summary { list-style: none; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸"; font-weight: 800; }
+details.fold[open] > summary::before { content: "▾"; }
+.finder .in { min-height: var(--control-sm); border-radius: 999px; padding-left: 1rem; }
+.find-results {
+    position: absolute; left: 0; right: 0; top: calc(100% + 0.375rem); z-index: 16;
+    list-style: none; margin: 0; padding: 0.375rem; min-width: min(24rem, calc(100vw - 2rem));
+    max-height: min(26rem, 70vh); overflow: auto;
+    background: var(--surface); border: 2px solid var(--line); border-radius: 1rem; box-shadow: 0.5rem 0.5rem 0 var(--riso-teal);
+}
+.find-results button {
+    width: 100%; display: block; text-align: left; padding: 0.5rem 0.625rem; border: 2px solid transparent; border-radius: 0.75rem;
+    background: transparent; color: var(--text); font: 700 0.9375rem/1.25 'Nunito', sans-serif; cursor: pointer;
+}
+.find-results button .meta { display: block; font-weight: 400; font-size: 0.8125rem; }
+.find-results button[aria-selected="true"], .find-results button:hover { border-color: var(--line); background: var(--bg); }
+.find-results .none { padding: 0.5rem 0.625rem; color: var(--muted); }
+#unsaved-btn { background: var(--sunny-yellow); color: var(--ink); border-color: var(--sunny-yellow); }
+body:not(.tech) .tech-only { display: none !important; }
+.flash-field { animation: flashfield 1.6s ease-out; border-radius: 0.75rem; }
+@keyframes flashfield { 0%, 40% { box-shadow: 0 0 0 0.25rem var(--riso-pink); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* ---- getting started checklist ---- */
+.checklist { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.checklist li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--soft-line); }
+.checklist li:last-child { border-bottom: 0; }
+.checklist .mark {
+    flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+    border: 2px solid var(--line); color: var(--text);
+}
+.checklist li.done .mark { background: var(--riso-teal); border-color: var(--riso-teal); color: var(--paper); }
+.checklist li.done .what { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.checklist li.next .mark { background: var(--riso-pink); border-color: var(--riso-pink); color: var(--ink); }
+.checklist .what { flex: 1; min-width: 0; }
+.checklist .what .meta { display: block; }
+.warn-list button.link-like {
+    border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+}
+.termid-hint.ok { color: var(--deep-teal); font-weight: 700; }
+:root[data-theme="dark"] .termid-hint.ok { color: var(--riso-teal); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .termid-hint.ok { color: var(--riso-teal); } }
+.confirm-text { white-space: pre-line; }
+.danger-zone { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--soft-line); }
+
+/* ---- small screens: a compact header, and the rail as a bar along the bottom ---- */
+@media (max-width: 760px) {
+    .masthead { gap: 0.5rem 0.75rem; padding: 0.625rem 0; }
+    .masthead .tagline { display: none; }
+    .masthead .logo { width: 2.25rem; height: 2.25rem; }
+    .masthead .spacer { display: none; }
+    .masthead > .btns { width: 100%; gap: 0.5rem; }
+    .finder { flex: 1 1 10rem; }
+    .rail {
+        position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 14;
+        gap: 0.375rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
+        background: var(--bg); border-top: 2px solid var(--line);
+    }
+    .rail-btn { min-height: 3.25rem; border-radius: 0.875rem; }
+    .rail-btn[aria-selected="true"] { box-shadow: none; }
+    .page { padding-bottom: 6rem; }
+    .toasts { bottom: 5rem; }
+}
 
 
 /* ---- hints ---- */
@@ -662,6 +740,7 @@ footer { margin-top: 2rem; color: var(--muted); font-size: 0.8125rem; }
 .about { max-width: none; margin: 0.75rem 0; padding: 0.375rem 0.875rem; border-radius: 0.875rem; }
 .about::before { display: none; }
 .about summary { cursor: pointer; }
+details.fold > summary { cursor: pointer; min-height: 2rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
 .about .more { opacity: 0.8; }
 .about[open] .more { display: none; }
 .about ul { margin: 0.375rem 0 0; padding-left: 1.25rem; }
@@ -783,11 +862,23 @@ dl.glossary dd { margin: 0; }
         </div>
         <div class="spacer"></div>
         <div class="btns">
+            <div class="finder" role="search">
+                <input class="in" id="find-in" type="search" placeholder="find a setting…" aria-label="Find a setting" autocomplete="off"
+                    role="combobox" aria-expanded="false" aria-controls="find-results" aria-autocomplete="list">
+                <div class="find-results" id="find-results" role="listbox" aria-label="Settings found" hidden></div>
+            </div>
+            <button class="btn small" id="unsaved-btn" type="button" hidden title="Tables with changes you haven't saved"></button>
             <button class="btn small" id="run-pill" type="button" hidden>manager: stopped</button>
             <button class="btn small" id="account-btn" type="button" hidden title="Your account: sign out or change your password"></button>
-            <button class="btn small" id="tour-btn" type="button">take the tour</button>
-            <button class="btn small" id="hints-btn" type="button" aria-pressed="true">hints: on</button>
-            <button class="btn small" id="theme-btn" type="button" aria-label="Colour theme">theme: auto</button>
+            <details class="menu" id="view-menu">
+                <summary class="btn small" aria-label="View options: tour, hints, theme, technical details">view ▾</summary>
+                <div class="menu-panel card">
+                    <button class="btn small" id="tour-btn" type="button">take the tour</button>
+                    <button class="btn small" id="hints-btn" type="button" aria-pressed="true">hints: on</button>
+                    <button class="btn small" id="tech-btn" type="button" aria-pressed="false" title="Table codes, file names, manual page numbers and spare bytes">technical details: off</button>
+                    <button class="btn small" id="theme-btn" type="button" aria-label="Colour theme">theme: auto</button>
+                </div>
+            </details>
         </div>
     </header>
 
@@ -846,6 +937,7 @@ dl.glossary dd { margin: 0; }
 </div>
 
 <dialog id="dialog"></dialog>
+<dialog id="confirm-dialog"></dialog>
 
 <script>
 'use strict';
@@ -912,8 +1004,29 @@ function wrN(b, o, w, v, be) {
 function toast(message, kind = 'ok') {
     const colour = kind === 'error' ? 'pink' : kind === 'info' ? 'yellow' : 'teal';
     const t = h('div', { class: `bubble right toast ${colour}`, role: kind === 'error' ? 'alert' : 'status' }, message);
+    t.title = 'click to close';
+    t.addEventListener('click', () => t.remove());
     $('#toasts').append(t);
     setTimeout(() => t.remove(), kind === 'error' ? 9000 : 4000);
+}
+
+/*
+ * The page's own yes/no question, instead of the browser's confirm(): resolves to
+ * true or false. danger colours the button that does the irreversible thing.
+ */
+function askConfirm(text, okLabel = 'yes, go ahead', { danger = false, cancelLabel = 'cancel' } = {}) {
+    const dlg = $('#confirm-dialog');
+    return new Promise(resolve => {
+        let answer = false;
+        const ok = h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), type: 'button', onclick: () => { answer = true; dlg.close(); } }, okLabel);
+        const no = h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, cancelLabel);
+        const [first, ...rest] = String(text).split('\n\n');
+        dlg.replaceChildren(h('div', null, h('h2', null, first), rest.length ? h('p', { class: 'confirm-text' }, rest.join('\n\n')) : null,
+            h('div', { class: 'btns' }, no, ok)));
+        dlg.addEventListener('close', () => resolve(answer), { once: true });
+        dlg.showModal();
+        (danger ? no : ok).focus();
+    });
 }
 
 function safeStorage(fn, fallback) {
@@ -931,7 +1044,7 @@ function safeStorage(fn, fallback) {
 const PREF_KEYS = {
     manager: ['mmTableEditor.manager'],
     user: ['mmTableEditor.nav', 'mmTableEditor.theme', 'mmTableEditor.hints', 'mmTableEditor.about', 'mmTableEditor.onboarded',
-        'mmTableEditor.previews'],
+        'mmTableEditor.previews', 'mmTableEditor.tech'],
 };
 const prefSync = { ready: false, dirty: new Set(), timer: 0 };
 const prefScope = key => PREF_KEYS.manager.includes(key) ? 'manager' : 'user';
@@ -1484,8 +1597,11 @@ const CONTROLS = {
     },
 };
 
+/* Spare bytes hold nothing a payphone uses: shown only with "technical details" on. */
+const fieldShown = f => f.kind !== 'group' && (techOn || !/^spare/i.test(f.key || ''));
+
 function renderFieldGrid(fields, b, base, ctx) {
-    return h('div', { class: 'fields' }, fields.filter(f => f.kind !== 'group').map(f => fieldEl(f, b, base, ctx)));
+    return h('div', { class: 'fields' }, fields.filter(fieldShown).map(f => fieldEl(f, b, base, ctx)));
 }
 
 /* Split fields into cards at each group() marker. */
@@ -1498,7 +1614,7 @@ function renderSections(fields, b, base, ctx) {
             out.push(cur);
             if (f.kind === 'group') continue;
         }
-        cur.fields.push(f);
+        if (fieldShown(f)) cur.fields.push(f);
     }
     return h('div', { class: 'sections' }, out.filter(s => s.fields.length).map(s => h('div', { class: 'card' },
         s.title && h('h3', null, s.title),
@@ -1996,7 +2112,7 @@ async function openFolder() {
     let dir;
     try { dir = await window.showDirectoryPicker({ id: 'mm-tables', mode: 'readwrite' }); }
     catch (e) { if (e.name !== 'AbortError') toast(`hmm, couldn't open that folder: ${e.message}`, 'error'); return; }
-    if (state.files.some(f => !f.practice && isDirty(f)) && !confirm('Opening a folder closes the tables you have open, including unsaved changes. Continue?')) return;
+    if (state.files.some(f => !f.practice && isDirty(f)) && !await askConfirm('Close the open tables?\n\nOpening a folder closes the tables you have open, including your unsaved changes.', 'open it anyway', { danger: true })) return;
     state.files = state.files.filter(f => f.practice); state.current = null; state.root = dir; state.rootName = dir.name;
     drafts.clear();
     let count = 0;
@@ -2019,7 +2135,7 @@ async function openFolder() {
 
 /* Load every table under tables/ in mm_manager's working folder. */
 async function openServerTables(quiet = false) {
-    if (state.files.some(f => !f.practice && isDirty(f)) && !confirm('Reloading closes the tables you have open, including unsaved changes. Continue?')) return;
+    if (state.files.some(f => !f.practice && isDirty(f)) && !await askConfirm('Throw away your unsaved changes?\n\nReloading reads every table again, so the changes you haven\'t saved are lost.', 'reload anyway', { danger: true })) return;
     const base = tablesBase();
     let list;
     try { list = await api(`/api/list?dir=${enc(base)}&depth=2`); }
@@ -2287,7 +2403,7 @@ async function dropOwn(f) {
     const back = f.folder === 'default' ? null : isTermFolder(f.folder) ? 'the shared version' : 'the all-phones version';
     if (!back) return;
     const who = isTermFolder(f.folder) ? phoneName(f.folder) : modelLabel(f.folder);
-    if (f.exists !== false && !confirm(`Delete ${f.folder}/${f.name}? ${who} will get ${back} again. This can't be undone.`)) return;
+    if (f.exists !== false && !await askConfirm(`Delete ${f.folder}/${f.name}?\n\n${who} will get ${back} again. This can't be undone.`, 'delete it', { danger: true })) return;
     if (f.exists !== false) {
         try {
             if (f.dir && f.dir.server) await api(`/api/delete?path=${enc(`${f.dir.path}/${f.name}`)}`, { method: 'POST' });
@@ -2386,6 +2502,48 @@ function updateDirtyUI() {
     $('#save-all-btn').hidden = !any;
     const badge = $('#ed-dirty');
     if (badge && state.current) badge.hidden = !isDirty(state.current);
+    drawUnsaved();
+}
+
+/* The "2 unsaved" button at the top: tables with changes not saved yet, wherever they are. */
+const unsavedFiles = () => state.files.filter(f => !f.practice && isDirty(f));
+function drawUnsaved() {
+    const n = unsavedFiles().length;
+    const btn = $('#unsaved-btn');
+    btn.hidden = !n;
+    btn.textContent = `● ${n} unsaved`;
+    btn.setAttribute('aria-label', `${n} table${n === 1 ? '' : 's'} with unsaved changes`);
+}
+
+/* Show a table where it lives: on its phone, under global for all phones or a model, or in table files. */
+function openTableFile(f) {
+    if (f.folder === 'default' || MODEL_FOLDERS.some(([m]) => m === f.folder)) openShared(f.tableId, f.folder);
+    else if (isTermFolder(f.folder) && f.tableId != null) openPhone(f.folder, groupOf(f.tableId).key, f.tableId);
+    else { state.current = f; showView('global', 'tablefiles'); }
+}
+
+function unsavedDialog() {
+    const files = unsavedFiles();
+    if (files.length === 1) { openTableFile(files[0]); return; }
+    const where = f => f.folder === 'default' ? 'all phones' : isTermFolder(f.folder) ? phoneName(f.folder) : MODEL_FOLDERS.some(([m]) => m === f.folder) ? modelLabel(f.folder) : f.folder || '';
+    openDialog('unsaved changes', h('div', null,
+        h('p', { class: 'meta' }, 'These tables have changes that aren\'t saved yet. Open one to look at it, or save them all.'),
+        h('ul', { class: 'gen-list' }, files.map(f => h('li', null, h('button', { class: 'btn small link', type: 'button', onclick: () => { $('#dialog').close(); openTableFile(f); } },
+            `${f.def ? f.def.name : f.name}`), h('span', { class: 'meta' }, ` · ${where(f)}`))))),
+    'save them all', async () => { await saveAll(); return null; });
+}
+
+/* Ctrl+S / ⌘S: save the table on screen, or else every unsaved table. */
+function saveShortcut(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 's') return;
+    e.preventDefault();
+    if ($('#dialog').open || $('#confirm-dialog').open) return;
+    const f = state.current;
+    const onScreen = f && !$('#parking').contains($('#editor')) && !(state.edCtx && state.edCtx.bulk);
+    if (onScreen && (isDirty(f) || f.exists === false)) { saveFile(f); return; }
+    const n = unsavedFiles().length;
+    if (n) { saveAll(); return; }
+    toast(onScreen ? 'no changes to save in this table' : 'nothing to save', 'info');
 }
 
 /* =====================================================================
@@ -2438,8 +2596,8 @@ function renderEditor() {
     if (!f.view || (f.view !== 'bytes' && !structured)) f.view = structured ? 'fields' : 'bytes';
 
     const ec = state.edCtx || {};
-    const revert = h('button', { class: 'btn link', type: 'button', onclick: () => {
-        if (!isDirty(f) || confirm(ec.bulk ? 'Throw away the changes you haven\'t applied?' : `Throw away your changes to ${f.name}?`)) {
+    const revert = h('button', { class: 'btn link', type: 'button', onclick: async () => {
+        if (!isDirty(f) || await askConfirm(ec.bulk ? 'Throw away the changes you haven\'t applied?' : `Throw away your changes to ${d ? d.name : f.name}?`, 'throw them away', { danger: true })) {
             f.bytes = f.orig.length ? f.orig.slice() : createTable(d);
             updateDirtyUI(); renderEditor();
         }
@@ -2450,8 +2608,8 @@ function renderEditor() {
         h('button', { class: 'btn', type: 'button', onclick: () => { download(f.name, f.bytes); toast(`downloaded ${f.name}`, 'info'); } }, 'download'),
         ec.scope ? null : h('button', { class: 'btn', type: 'button', onclick: () => copyForTerminal(f) }, 'copy for a phone'),
         revert,
-        ec.scope ? null : h('button', { class: 'btn link', type: 'button', onclick: () => {
-            if (isDirty(f) && !confirm(`${f.name} has unsaved changes. Close it anyway?`)) return;
+        ec.scope ? null : h('button', { class: 'btn link', type: 'button', onclick: async () => {
+            if (isDirty(f) && !await askConfirm(`${f.name} has unsaved changes. Close it anyway?`, 'close without saving', { danger: true })) return;
             state.files = state.files.filter(x => x !== f);
             state.current = state.files[0] || null;
             renderAll();
@@ -2460,10 +2618,10 @@ function renderEditor() {
     const head = h('div', { class: 'card raised' },
         h('div', { class: 'ed-head' },
             h('div', null,
-                h('div', { class: 'overline' }, f.tableId == null ? 'unknown table' : `table ${hexId(f.tableId)} · ${!d ? 'unknown'
+                h('div', { class: 'overline' + (d ? ' tech-only' : '') }, f.tableId == null ? 'unknown table' : `table ${hexId(f.tableId)} · ${!d ? 'unknown'
                     : d.ref && d.ref.startsWith(d.code) ? d.ref : d.code + (d.ref ? ' · ' + d.ref : '')}`),
                 h('h1', { class: 'ed-title' }, d ? d.name : f.name, ' ', ec.scope ? srcBadge(ec.scope, f.tableId) : null),
-                h('div', { class: 'ed-path' }, ec.bulk ? `${f.bytes.length} bytes · changes go to the ticked phones ` : `${state.rootName ? state.rootName + '/' : ''}${f.path} · ${f.bytes.length} bytes `,
+                h('div', { class: 'ed-path' }, ec.bulk ? 'changes go to the ticked phones ' : h('span', { class: ec.scope ? 'tech-only' : '' }, `${state.rootName ? state.rootName + '/' : ''}${f.path} · ${f.bytes.length} bytes `),
                     h('span', { class: 'badge tilt', id: 'ed-dirty', hidden: !isDirty(f) }, 'edited'))),
             actions));
     const note = scopeNote(f);
@@ -2526,7 +2684,13 @@ function renderList(f, ctx) {
     if (f.hideEmpty == null) f.hideEmpty = count > 30;
 
     const out = h('div', { class: 'sections' });
-    if (d.head) out.append(h('div', { class: 'card' }, h('h3', null, 'Table header'), renderFieldGrid(d.head.fields, b, 0, ctx)));
+    if (d.head) {
+        const shown = d.head.fields.filter(fieldShown);
+        /* The header is mostly bookkeeping: folded away unless technical details are on. */
+        if (techOn) out.append(h('div', { class: 'card' }, h('h3', null, 'Table header'), renderFieldGrid(d.head.fields, b, 0, ctx)));
+        else if (shown.length) out.append(h('details', { class: 'card fold' }, h('summary', null, h('strong', null, 'Table header'), ' ',
+            h('span', { class: 'meta' }, shown.map(x => x.label).join(', '))), h('div', { style: 'margin-top:0.75rem' }, renderFieldGrid(d.head.fields, b, 0, ctx))));
+    }
 
     const tbody = h('tbody');
     const rows = [];
@@ -2608,7 +2772,7 @@ function renderList(f, ctx) {
     form.append(renderFieldGrid(d.entry.fields, b, base, entryCtx));
     split.append(form);
 
-    if (d.tail) out.append(h('div', { class: 'card' }, h('h3', null, 'Table trailer'), renderFieldGrid(d.tail.fields, b, headSize + count * d.entry.size, ctx)));
+    if (d.tail && d.tail.fields.some(fieldShown)) out.append(h('div', { class: 'card' }, h('h3', null, 'Table trailer'), renderFieldGrid(d.tail.fields, b, headSize + count * d.entry.size, ctx)));
     if (d.admess) out.append(admessCsvCard(f, ctx));
     return out;
 }
@@ -2949,9 +3113,8 @@ function folderPicker(initial) {
     const folders = knownFolders();
     const sel = selectEl([...folders.map(x => [x, x + '/']), [NEW, 'a terminal (enter its 10-digit number)…']],
         folders.includes(initial) ? initial : 'default', { id: uid() });
-    const termInput = h('input', { class: 'in', inputmode: 'numeric', maxlength: '10', placeholder: '4085551234' });
-    const termField = h('div', { class: 'field' }, h('span', { class: 'flabel' }, 'Terminal phone number (NPA-NXX-XXXX)'), termInput,
-        h('div', { class: 'fhint' }, 'mm_manager checks tables/<terminal number>/ first, then the model folder, then default/.'));
+    const tid = termIdInput('', 'Terminal ID (its 10-digit phone number)', 'mm_manager checks tables/<terminal ID>/ first, then the model folder, then default/.');
+    const termField = tid.wrap;
     const sync = () => { termField.hidden = sel.value !== NEW; };
     sel.addEventListener('change', sync);
     sync();
@@ -2959,8 +3122,8 @@ function folderPicker(initial) {
         el: h('div', null, h('div', { class: 'field' }, h('label', { class: 'flabel', for: sel.id }, 'Folder'), sel), termField),
         value() {
             if (sel.value !== NEW) return { folder: sel.value };
-            const t = termInput.value.trim();
-            if (!/^\d{10}$/.test(t)) return { error: 'The terminal number needs exactly 10 digits.' };
+            const t = tid.value();
+            if (!/^\d{10}$/.test(t)) return { error: 'The terminal ID needs exactly 10 digits.' };
             return { folder: t };
         },
     };
@@ -2990,15 +3153,13 @@ function newTableDialog() {
 }
 
 function copyForTerminal(f) {
-    const input = h('input', { class: 'in', id: uid(), inputmode: 'numeric', maxlength: '10', placeholder: '4085551234' });
-    const body = h('div', { class: 'fields' },
-        h('div', { class: 'field' }, h('label', { class: 'flabel', for: input.id }, 'Terminal phone number (NPA-NXX-XXXX)'), input,
-            h('div', { class: 'fhint' }, state.root
-                ? `Writes ${state.rootName}/<number>/${f.name}. Open your tables/ folder for mm_manager to find it.`
-                : `Downloads ${f.name}; put it in tables/<number>/.`)));
+    const tid = termIdInput('', 'Terminal ID (its 10-digit phone number)', state.root
+        ? `Writes ${state.rootName}/<terminal ID>/${f.name}. Open your tables/ folder for mm_manager to find it.`
+        : `Downloads ${f.name}; put it in tables/<terminal ID>/.`);
+    const body = h('div', { class: 'fields' }, tid.wrap);
     openDialog('copy for one terminal', body, state.root ? 'copy it' : 'download it', async () => {
-        const t = input.value.trim();
-        if (!/^\d{10}$/.test(t)) return 'The terminal number needs exactly 10 digits.';
+        const t = tid.value();
+        if (!/^\d{10}$/.test(t)) return 'The terminal ID needs exactly 10 digits.';
         if (!state.root) { download(f.name, f.bytes); toast(`downloaded ${f.name} — put it in tables/${t}/`, 'info'); return null; }
         if (state.root.server) {
             try {
@@ -3058,13 +3219,14 @@ function quoteArg(s, shell) {
 /* With run set, the SIP password always goes in MM_SIP_PASSWORD, never on the command line. */
 function buildCommand({ run = false } = {}) {
     const args = [];
-    const warn = [];
+    const fixes = [];
     const env = [];
+    const warn = { push: (text, section = 'connection', key = null) => fixes.push({ text, section, key }) };
     if (mgr.link === 'sip') {
         let spec;
         if (mgr.sipMode === 'listen') spec = 'listen';
         else {
-            if (!mgr.sipUser || !mgr.sipHost) warn.push('SIP: user and registrar are both needed to register.');
+            if (!mgr.sipUser || !mgr.sipHost) warn.push('SIP: user and registrar are both needed to register.', 'connection', mgr.sipUser ? 'sipHost' : 'sipUser');
             const viaEnv = mgr.passEnv || run;
             const pass = mgr.sipPass && !viaEnv ? ':' + mgr.sipPass : '';
             spec = `${mgr.sipUser}${pass}@${mgr.sipHost}${mgr.sipHostPort ? ':' + mgr.sipHostPort : ''}`;
@@ -3074,7 +3236,7 @@ function buildCommand({ run = false } = {}) {
             ['domain', mgr.domain], ['local_ip', mgr.localIp], ['codec', mgr.codec], ['answer_tone', mgr.answerTone]];
         for (const [k, v] of opts) if (v !== '' && v != null) spec += `;${k}=${v}`;
         for (const [k, v] of [['port', mgr.sipPort], ['rtp_port', mgr.rtpPort], ['expires', mgr.expires]]) {
-            if (v !== '' && !/^\d+$/.test(v)) warn.push(`SIP ${k} should be a number.`);
+            if (v !== '' && !/^\d+$/.test(v)) warn.push(`SIP ${k} should be a number.`, 'connection', { port: 'sipPort', rtp_port: 'rtpPort', expires: 'expires' }[k]);
         }
         args.push('-S', spec);
     } else if (mgr.link === 'modem') {
@@ -3084,28 +3246,28 @@ function buildCommand({ run = false } = {}) {
         if (mgr.init) args.push('-i', mgr.init);
         if (mgr.noCarrier) args.push('-w');
     } else {
-        if (!mgr.replay) warn.push('Replay: choose a .dlog transcript to play back.');
+        if (!mgr.replay) warn.push('Replay: choose a .dlog transcript to play back.', 'connection', 'replay');
         else args.push('-f', mgr.replay);
     }
-    if (!mgr.ncc1) warn.push('Primary NCC number: the number the payphone dials to reach this manager.');
-    for (const [label, v] of [['Primary NCC', mgr.ncc1], ['Secondary NCC', mgr.ncc2]]) {
-        if (v && !/^\d{1,15}$/.test(v)) warn.push(`${label} number must be 1 to 15 digits.`);
+    if (!mgr.ncc1) warn.push('Primary NCC number: the number the payphone dials to reach this manager.', 'numbers', 'ncc1');
+    for (const [label, v, key] of [['Primary NCC', mgr.ncc1, 'ncc1'], ['Secondary NCC', mgr.ncc2, 'ncc2']]) {
+        if (v && !/^\d{1,15}$/.test(v)) warn.push(`${label} number must be 1 to 15 digits.`, 'numbers', key);
     }
     if (mgr.ncc1) args.push('-n', mgr.ncc1);
     if (mgr.ncc2) args.push('-n', mgr.ncc2);
-    if (mgr.access) { if (!/^\d{7}$/.test(mgr.access)) warn.push('Access code must be exactly 7 digits.'); args.push('-a', mgr.access); }
-    if (mgr.keycard) { if (!/^\d{10}$/.test(mgr.keycard)) warn.push('Key card number must be exactly 10 digits.'); args.push('-k', mgr.keycard); }
+    if (mgr.access) { if (!/^\d{7}$/.test(mgr.access)) warn.push('Access code must be exactly 7 digits.', 'numbers', 'access'); args.push('-a', mgr.access); }
+    if (mgr.keycard) { if (!/^\d{10}$/.test(mgr.keycard)) warn.push('Key card number must be exactly 10 digits.', 'numbers', 'keycard'); args.push('-k', mgr.keycard); }
     if (mgr.defaultDir) args.push('-d', mgr.defaultDir);
     if (mgr.termDir) args.push('-t', mgr.termDir);
     if (mgr.complete) args.push('-c');
     if (mgr.minimal) args.push('-s');
-    if (mgr.complete && mgr.minimal) warn.push('-c and -s pull in opposite directions; pick one.');
+    if (mgr.complete && mgr.minimal) warn.push('"Always send every table" and "send only the required tables" pull in opposite directions: pick one.', 'sending');
     if (mgr.retries !== '') {
-        if (!/^\d+$/.test(mgr.retries) || +mgr.retries > 10) warn.push('Resend unacknowledged tables: 0 to 10 times.');
+        if (!/^\d+$/.test(mgr.retries) || +mgr.retries > 10) warn.push('Resend unacknowledged tables: 0 to 10 times.', 'callin', 'retries');
         args.push('-R', mgr.retries);
     }
     if (mgr.callin !== '') {
-        if (!/^\d+$/.test(mgr.callin) || +mgr.callin < 5 || +mgr.callin > 143999) warn.push('Call-in interval: 5 to 143999 minutes.');
+        if (!/^\d+$/.test(mgr.callin) || +mgr.callin < 5 || +mgr.callin > 143999) warn.push('Call-in interval: 5 to 143999 minutes.', 'callin', 'callin');
         args.push('-I', mgr.callin);
     }
     if (mgr.push) args.push('-U');
@@ -3115,7 +3277,7 @@ function buildCommand({ run = false } = {}) {
     if (mgr.udp) args.push('-u');
     if (+mgr.verbose > 0) args.push('-' + 'v'.repeat(+mgr.verbose));
     if (mgr.quiet) args.push('-q');
-    if (mgr.baud && !/^\d+$/.test(String(mgr.baud))) warn.push('Baud rate should be a number, e.g. 19200.');
+    if (mgr.baud && !/^\d+$/.test(String(mgr.baud))) warn.push('Baud rate should be a number, e.g. 19200.', 'connection', 'baud');
 
     const sh = mgr.shell;
     const exe = sh === 'posix' ? './mm_manager' : 'mm_manager.exe';
@@ -3125,10 +3287,10 @@ function buildCommand({ run = false } = {}) {
             ? env.map(([k, v]) => `${k}=${quoteArg(v, sh)}`).join(' ') + ' ' + line
             : env.map(([k, v]) => `set "${k}=${v}"`).join(' && ') + ' && ' + line;
     }
-    return { line, warn, args, env };
+    return { line, warn: fixes.map(x => x.text), fixes, args, env };
 }
 
-/* mm_manager's options, a page each under global. */
+/* mm_manager's options, a page each under manager. */
 const MGR_SECTIONS = ['connection', 'numbers', 'callin', 'sending', 'logs'];
 
 function mgrSection(host, section) {
@@ -3165,7 +3327,8 @@ function mgrSection(host, section) {
         r.addEventListener('change', () => { if (r.checked) { mgr[key] = v; refresh(); } });
         return h('label', { class: 'check' }, r, label);
     }));
-    const restart = server ? h('p', { class: 'meta', style: 'margin-top:0.75rem' }, 'mm_manager reads these when it starts: stop it and start it again (manager) after a change.') : null;
+    const restart = server ? h('p', { class: 'meta', style: 'margin-top:0.75rem' }, 'mm_manager reads these when it starts: stop it and start it again (',
+        h('a', { href: '#', onclick: e => { e.preventDefault(); showView('manager', 'run'); } }, 'Run mm_manager'), ') after a change.') : null;
 
     let left, right = null;
     if (section === 'connection') {
@@ -3178,7 +3341,7 @@ function mgrSection(host, section) {
                         field('sipUser', 'SIP user / extension', { placeholder: 'e.g. 1000' }),
                         field('sipHost', 'Registrar', { placeholder: 'e.g. pbx.example.com' }),
                         field('sipHostPort', 'Registrar port', { placeholder: 'default 5060', inputmode: 'numeric' }),
-                        field('sipPass', 'Password', { type: 'password', autocomplete: 'new-password', hint: 'Kept only until this tab is closed: never saved to disk.' }),
+                        sipPassField(field),
                         field('authUser', 'Auth user', { placeholder: 'same as user' }),
                         field('domain', 'Domain', { placeholder: 'same as registrar' }),
                         field('expires', 'Registration expiry (s)', { placeholder: 'default 300', inputmode: 'numeric' })),
@@ -3187,12 +3350,13 @@ function mgrSection(host, section) {
                     field('localIp', 'Advertised IP', { placeholder: 'found automatically' }),
                     choose('codec', 'Codec', [['', 'default (PCMU)'], ['pcmu', 'PCMU (µ-law)'], ['pcma', 'PCMA (A-law)']]),
                     choose('answerTone', 'Answer tone', [['', 'default (2225 Hz)'], ['2225', '2225 Hz (Bell)'], ['2100', '2100 Hz (V.25)']])),
-                h('div', { 'data-show': 'sipMode=register', style: 'margin-top:0.75rem' }, check('passEnv', 'keep the password off the command line (MM_SIP_PASSWORD)'))),
+                h('div', { 'data-show': 'sipMode=register', style: 'margin-top:0.75rem' }, check('passEnv', 'keep the password off the command line (MM_SIP_PASSWORD)')),
+                server ? sipTestRow() : null),
             h('div', { 'data-show': 'link=modem', style: 'margin-top:1rem' },
                 h('div', { class: 'fields' },
                     field('device', 'Modem device', { mono: true, placeholder: 'auto', hint: '"auto" scans the serial ports (see mm_manager -D). e.g. /dev/ttyACM0 or \\\\.\\COM3' }),
                     server ? h('div', { class: 'field' }, h('span', { class: 'flabel' }, 'Not sure?'),
-                        h('button', { class: 'btn', type: 'button', onclick: () => findModems(() => { if (nav.global === 'connection') renderView(); }) }, 'find modems'),
+                        h('button', { class: 'btn', type: 'button', onclick: () => findModems(() => { if (nav.view === 'manager' && nav.manager === 'connection') renderView(); }) }, 'find modems'),
                         h('div', { class: 'fhint', id: 'mgr-modems' }, modemSummary())) : null,
                     field('baud', 'Baud rate', { placeholder: 'default 19200', inputmode: 'numeric' }),
                     field('init', 'Modem init string', { mono: true, placeholder: 'leave blank for the default' })),
@@ -3200,7 +3364,7 @@ function mgrSection(host, section) {
             h('div', { 'data-show': 'link=replay', style: 'margin-top:1rem' },
                 h('div', { class: 'fields' }, field('replay', 'Transcript file', { mono: true, placeholder: 'e.g. install.dlog', hint: 'A file recorded earlier with -l. Handy for testing without a payphone.' }))),
             restart);
-        right = server ? modemScanCard() : null;
+        right = server ? h('div', null, modemScanCard(), sipTestCard()) : null;
     } else if (section === 'numbers') {
         left = h('div', { class: 'card' }, h('h3', null, 'Numbers and codes'),
             h('p', { class: 'section-note' }, 'Every phone gets these with its tables.'),
@@ -3274,6 +3438,7 @@ async function pollJob(name) {
     j.text = (j.text + r.text).slice(-LOG_KEEP);
     Object.assign(j, { from: r.to, running: r.running, started: r.started, stopping: r.stopping, exitCode: r.exitCode, title: r.title });
     if (r.text || was !== r.running) drawJob(name);
+    if (name === 'manager' && was !== r.running) setupChanged();
     /* Only a poll sent after the task started can say it has finished. */
     if (!r.running && j.waiters) j.waiters = j.waiters.filter(w => (w.seq <= seq ? (w.fn(j), false) : true));
     return true;
@@ -3314,7 +3479,7 @@ function drawJob(name) {
     });
     document.querySelectorAll(`[data-job-state="${name}"]`).forEach(el => { el.className = cls; el.textContent = label; });
     document.querySelectorAll(`[data-job-title="${name}"]`).forEach(el => { el.textContent = j.title ? (name !== 'manager' && j.label ? j.label : j.title.split(/[\\/]/).pop()) : ''; });
-    document.querySelectorAll(`[data-job-run="${name}"]`).forEach(el => { el.disabled = j.running; });
+    document.querySelectorAll(`[data-job-run="${name}"]`).forEach(el => { el.disabled = j.running || !!el.dataset.blocked || (name === 'task' && jobs.manager.running && el.textContent === 'test the connection'); });
     document.querySelectorAll(`[data-job-stop="${name}"]`).forEach(el => { el.disabled = !j.running; });
     if (name === 'manager') {
         const pill = $('#run-pill');
@@ -3326,7 +3491,7 @@ function drawJob(name) {
 
 async function startManager() {
     const { args, warn, env } = buildCommand({ run: true });
-    if (warn.length && !confirm(`Before you start:\n\n• ${warn.join('\n• ')}\n\nStart mm_manager anyway?`)) return;
+    if (warn.length) { toast(`fix these first: ${warn.join(' ')}`, 'error'); showView('manager', 'run'); return; }
     const pass = env.find(([k]) => k === 'MM_SIP_PASSWORD');
     jobs.manager.text = '';
     try {
@@ -3343,11 +3508,11 @@ async function stopJob(name) {
 }
 
 /* Run a task (lines as /api/run takes them) and resolve with the job once it ends. */
-async function runTask(lines, label) {
+async function runTask(lines, label, headers = {}) {
     if (jobs.task.running) { toast('a tool is still running — wait for it, or stop it under its output', 'error'); return null; }
     jobs.task.text = '';
     jobs.task.label = label;
-    try { await api('/api/run?job=task', { method: 'POST', body: lines.join('\n') }); }
+    try { await api('/api/run?job=task', { method: 'POST', body: lines.join('\n'), headers }); }
     catch (e) { toast(`hmm, that didn't start: ${e.message}`, 'error'); return null; }
     const done = new Promise(resolve => jobs.task.waiters.push({ seq: ++jobs.task.seq, fn: resolve }));
     jobs.task.running = true;
@@ -3375,10 +3540,83 @@ function logCard(name, title, note, extra) {
 }
 
 function runCard() {
-    const start = h('button', { class: 'btn primary', type: 'button', 'data-job-run': 'manager', disabled: jobs.manager.running, onclick: startManager }, 'start mm_manager');
-    const card = logCard('manager', 'run it', 'Starts mm_manager with the settings under global. To change a setting, stop it, change it and start it again.', start);
+    const blocked = buildCommand().fixes.length > 0;
+    const start = h('button', { class: 'btn primary', type: 'button', 'data-job-run': 'manager', 'data-blocked': blocked ? '1' : null,
+        disabled: jobs.manager.running || blocked, onclick: startManager }, 'start mm_manager');
+    const card = logCard('manager', 'run it', blocked ? 'Fix what\'s listed above first: mm_manager would stop straight away without it.'
+        : 'Starts mm_manager with the settings on the pages beside this one. To change a setting, stop it, change it and start it again.', start);
     card.classList.add('raised');
     card.dataset.tour = 'run';
+    return card;
+}
+
+/* The SIP password field: kept in this tab, or (ticked) remembered by mm_gui on this computer. */
+function sipPassField(field) {
+    const f = field('sipPass', 'Password', { type: 'password', autocomplete: 'new-password',
+        placeholder: server && server.sipSaved ? 'remembered on this computer' : '',
+        hint: server && isAdmin() ? '' : 'Kept only until this tab is closed: never saved to disk.' });
+    if (!server || !isAdmin()) return f;
+    const inp = f.querySelector('input');
+    const hint = h('div', { class: 'fhint' });
+    const keep = h('input', { type: 'checkbox', checked: !!server.sipSaved });
+    const say = () => {
+        hint.textContent = keep.checked
+            ? (server.sipSaved ? 'Remembered by mm_gui in this working folder (.mm_gui), readable only by your user account where the system allows. Untick to forget it.'
+                : 'Type it, and mm_gui remembers it on this computer.')
+            : 'Kept only until this tab is closed: never saved to disk. Tick "remember" so mm_manager can start without it being typed again.';
+    };
+    const store = async value => {
+        try { await api('/api/sippass', { method: 'POST', body: value }); }
+        catch (e) { toast(`couldn't ${value ? 'remember' : 'forget'} the password: ${e.message}`, 'error'); return false; }
+        server.sipSaved = !!value;
+        inp.placeholder = server.sipSaved ? 'remembered on this computer' : '';
+        say();
+        return true;
+    };
+    inp.addEventListener('change', () => { if (keep.checked && mgr.sipPass) store(mgr.sipPass).then(ok => { if (ok) toast('the SIP password is remembered on this computer'); }); });
+    keep.addEventListener('change', async () => {
+        if (keep.checked) { if (mgr.sipPass && await store(mgr.sipPass)) toast('the SIP password is remembered on this computer'); else say(); }
+        else if (server.sipSaved && await store('')) toast('mm_gui has forgotten the SIP password', 'info');
+        else say();
+    });
+    say();
+    f.append(h('label', { class: 'check' }, keep, 'remember it on this computer'), hint);
+    const old = f.querySelector('.fhint');
+    if (old && !old.textContent) old.remove();
+    return f;
+}
+
+/* -S and its argument, as mm_manager would get them, or null. */
+function sipSpec() {
+    const { args } = buildCommand({ run: true });
+    const i = args.indexOf('-S');
+    return i < 0 ? null : args[i + 1];
+}
+
+/* Try the SIP settings: mm_manager -T registers once and says how it went. */
+async function testSip() {
+    const spec = sipSpec();
+    if (!spec) return;
+    if (jobs.manager.running) { toast('stop mm_manager first: testing while it runs could take its registration away', 'error'); return; }
+    const { env } = buildCommand({ run: true });
+    const pass = env.find(([k]) => k === 'MM_SIP_PASSWORD');
+    toast('testing… this takes up to half a minute if the registrar doesn\'t answer', 'info');
+    const j = await runTask(['tool', 'mm_manager', '-q', '-S', spec, '-T'], 'SIP test', pass ? { 'X-MM-SIP-Password': pass[1] } : {});
+    if (!j) return;
+    const said = ([...j.text.matchAll(/^SIP test: (.*)$/gm)].pop() || [])[1];
+    toast(j.exitCode === 0 ? (said || 'the SIP settings work') : `the test failed: ${said ? said.replace(/^failed: /, '') : 'see the output'}`, j.exitCode === 0 ? 'ok' : 'error');
+}
+
+function sipTestRow() {
+    return h('div', { class: 'btns', style: 'margin-top:1rem' },
+        h('button', { class: 'btn', type: 'button', 'data-job-run': 'task', onclick: testSip }, 'test the connection'),
+        h('span', { class: 'meta' }, 'Registers once with these settings, says whether it worked, and signs off again. mm_manager must be stopped.'));
+}
+
+/* What "test the connection" said. */
+function sipTestCard() {
+    const card = logCard('task', 'connection test', 'What the registrar said to the last test, or the last tool run from this page.');
+    card.dataset.show = 'link=sip';
     return card;
 }
 
@@ -3397,7 +3635,7 @@ function panelCard() {
         h('p', { class: 'meta', style: 'word-break:break-all' }, `programs: ${info.bindir || ''}`),
         h('div', { class: 'btns', style: 'margin-top:0.75rem' },
             h('button', { class: 'btn danger', type: 'button', onclick: async () => {
-                if (!confirm('Quit the control panel? This also stops mm_manager.')) return;
+                if (!await askConfirm('Quit the control panel?\n\nThis also stops mm_manager. Start mm_gui again to come back.', 'quit', { danger: true })) return;
                 try { await api('/api/quit', { method: 'POST' }); } catch (e) { /* it's going away */ }
                 clearTimeout(pollTimer);
                 document.body.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty' }, h('div', { class: 'bubble teal' },
@@ -3526,17 +3764,41 @@ async function applyConfig(config, phone, replace) {
     await serverWrite(`${phone.dir}/update_pending`, 'Send every table to this terminal the next time it calls in.\n');
 }
 
+/*
+ * A terminal ID field: digits only (spaces, dashes and brackets are dropped as you
+ * type, so "(408) 555-1234" works), and a hint that counts the digits as you go.
+ */
+function termIdInput(value = '', label = 'Terminal ID', note = 'The 10-digit number keyed into the payphone when it was set up (its own phone number).') {
+    const input = h('input', { class: 'in mono', id: uid(), inputmode: 'numeric', autocomplete: 'off', placeholder: '408 555 1234', value });
+    const hint = h('div', { class: 'fhint termid-hint' });
+    const wrap = h('div', { class: 'field' }, h('label', { class: 'flabel', for: input.id }, label), input, hint, note ? h('div', { class: 'fhint' }, note) : null);
+    const digitsOf = () => input.value.replace(/[\s().+-]/g, '');
+    const check = () => {
+        const v = digitsOf();
+        const bad = /\D/.test(v) || v.length > 10;
+        wrap.classList.toggle('bad', bad);
+        hint.classList.toggle('ok', !bad && v.length === 10);
+        hint.textContent = /\D/.test(v) ? 'Only digits, please.'
+            : v.length > 10 ? `That's ${v.length} digits: a terminal ID has 10.`
+            : v.length === 10 ? `✓ ${fmtTerm(v)}`
+            : v.length ? `${v.length} of 10 digits` : '';
+    };
+    input.addEventListener('input', check);
+    check();
+    return { wrap, input, value: () => digitsOf(), ok: () => /^\d{10}$/.test(digitsOf()) };
+}
+
 function addPhoneDialog() {
-    const idIn = h('input', { class: 'in', id: uid(), inputmode: 'numeric', maxlength: '10', placeholder: '4085551234' });
+    const tid = termIdInput('', 'Terminal ID', 'The 10-digit number keyed into the payphone when it was set up (its own phone number). It tells mm_manager which phone is calling.');
+    const idIn = tid.input;
     const nameIn = h('input', { class: 'in', id: uid(), placeholder: 'e.g. lobby' });
     const sel = selectEl([['', 'no, start from the defaults'], ...(phones.configs || []).map(c => [c.name, c.name])], '', { id: uid() });
     openDialog('add a phone', h('div', { class: 'fields' },
-        h('div', { class: 'field' }, h('label', { class: 'flabel', for: idIn.id }, 'Terminal ID'), idIn,
-            h('div', { class: 'fhint' }, 'The 10-digit number keyed into the payphone when it was set up (its own phone number). It tells mm_manager which phone is calling.')),
+        tid.wrap,
         h('div', { class: 'field' }, h('label', { class: 'flabel', for: nameIn.id }, 'Name (optional)'), nameIn),
         h('div', { class: 'field' }, h('label', { class: 'flabel', for: sel.id }, 'Start from a saved configuration?'), sel)),
     'add it', async () => {
-        const id = idIn.value.trim();
+        const id = tid.value();
         if (!/^\d{10}$/.test(id)) return 'The terminal ID needs exactly 10 digits.';
         if (phones.list.some(p => p.id === id)) return `There is already a phone ${fmtTerm(id)}.`;
         const phone = { id, dir: `${tablesBase()}/${id}`, tables: [], cfg: nameIn.value.trim() ? { name: nameIn.value.trim() } : {} };
@@ -3553,12 +3815,12 @@ function addPhoneDialog() {
 }
 
 function renamePhoneDialog(p) {
-    const idIn = h('input', { class: 'in', id: uid(), inputmode: 'numeric', maxlength: '10', value: p.id });
+    const tid = termIdInput(p.id, 'New terminal ID', null);
     openDialog('change terminal ID', h('div', { class: 'fields' },
         h('p', { class: 'meta' }, 'Do this when the terminal ID was changed on the payphone itself. Its folder, tables and settings move to the new ID, and so do its records in mm_manager.db.'),
-        h('div', { class: 'field' }, h('label', { class: 'flabel', for: idIn.id }, 'New terminal ID'), idIn)),
+        tid.wrap),
     'change it', async () => {
-        const id = idIn.value.trim();
+        const id = tid.value();
         if (!/^\d{10}$/.test(id)) return 'The terminal ID needs exactly 10 digits.';
         if (id === p.id) return null;
         if (phones.list.some(x => x.id === id)) return `There is already a phone ${fmtTerm(id)}. Remove it first.`;
@@ -3609,7 +3871,7 @@ function applyConfigDialog(config, preselect) {
         configSel ? h('div', { class: 'field' }, h('label', { class: 'flabel', for: configSel.id }, 'Configuration'), configSel) : null,
         h('div', { class: 'field' }, h('span', { class: 'flabel' }, 'To these phones'), h('div', null, boxes.map(b => b.el))),
         h('label', { class: 'check' }, replace, 'replace: remove the phones\' other tables and call-in settings'),
-        h('p', { class: 'meta' }, 'Each phone gets every table again the next time it asks for tables, or, with "send updates when a payphone calls in" on (global → calling in & updates), at its next call-in.')),
+        h('p', { class: 'meta' }, 'Each phone gets every table again the next time it asks for tables, or, with "send updates when a payphone calls in" on (manager → calling in & updates), at its next call-in.')),
     'apply it', async () => {
         const c = config || phones.configs.find(x => x.name === configSel.value);
         const chosen = boxes.filter(b => b.cb.checked).map(b => b.p);
@@ -3624,7 +3886,7 @@ function applyConfigDialog(config, preselect) {
 }
 
 async function removePhone(p) {
-    if (!confirm(`Remove ${fmtTerm(p.id)}${p.cfg.name ? ` (${p.cfg.name})` : ''}? Its folder, with its ${p.tables.length} table${p.tables.length === 1 ? '' : 's'} and settings, is deleted. Its records in mm_manager.db stay.`)) return;
+    if (!await askConfirm(`Remove ${fmtTerm(p.id)}${p.cfg.name ? ` (${p.cfg.name})` : ''}?\n\nIts folder, with its ${p.tables.length} table${p.tables.length === 1 ? '' : 's'} and settings, is deleted. Its records in mm_manager.db stay. If it calls in again, it shows up again with the shared settings.`, 'remove it', { danger: true })) return;
     try { await api(`/api/rmdir?path=${enc(p.dir)}`, { method: 'POST' }); }
     catch (e) { toast(`hmm, couldn't remove it: ${e.message}`, 'error'); return; }
     toast(`removed ${fmtTerm(p.id)}`);
@@ -3632,7 +3894,7 @@ async function removePhone(p) {
 }
 
 async function removeConfig(c) {
-    if (!confirm(`Delete the saved configuration "${c.name}"? Phones it was applied to keep their tables.`)) return;
+    if (!await askConfirm(`Delete the saved configuration "${c.name}"?\n\nPhones it was applied to keep their tables.`, 'delete it', { danger: true })) return;
     try { await api(`/api/rmdir?path=${enc(c.dir)}`, { method: 'POST' }); }
     catch (e) { toast(`hmm, couldn't delete it: ${e.message}`, 'error'); return; }
     toast(`deleted "${c.name}"`);
@@ -3645,8 +3907,26 @@ function phoneCards(p) {
     const type = /^\d+$/.test(st.terminal_type || '') && +st.terminal_type <= 60
         ? `${TERM_MODELS[TERM_TYPE_MODEL[+st.terminal_type]] || 'unknown'} · ${mtrName(TERM_TYPE_MTR[+st.terminal_type])}` : 'not reported yet';
     const draft = { ...p.cfg };
-    const nameIn = h('input', { class: 'in', id: uid(), value: p.cfg.name || '', placeholder: 'e.g. lobby' });
+    const nameIn = h('input', { class: 'in', id: uid(), value: p.cfg.name || '', placeholder: 'e.g. lobby', maxlength: '60' });
+    const nameHint = h('div', { class: 'fhint' }, 'Only for you: shown instead of the number. Saved as soon as you leave the field.');
     nameIn.addEventListener('input', () => { draft.name = nameIn.value.trim(); });
+    nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameIn.blur(); } });
+    nameIn.addEventListener('change', async () => {
+        const name = nameIn.value.trim();
+        if (name === (p.cfg.name || '')) return;
+        /* Write the saved settings with the new name, not the call-in fields still being edited. */
+        const cfg = { ...p.cfg, name };
+        if (!name) delete cfg.name;
+        try { await writePhoneCfg(p.dir, cfg); }
+        catch (e) { toast(`hmm, couldn't save the name: ${e.message}`, 'error'); return; }
+        p.cfg = cfg;
+        nameHint.textContent = name ? 'Saved.' : 'Name removed: the number is shown instead.';
+        const others = PHONE_SETTINGS.some(k => (draft[k] || '') !== (cfg[k] || ''));
+        if (others) {
+            const h1 = document.querySelector('#shell-main .page-head h1');
+            if (h1) h1.textContent = phoneName(p.id);
+        } else loadPhones();
+    });
     const callin = selectEl(CALLIN_CHOICES.some(([v]) => v === (p.cfg.callin_interval || '')) ? CALLIN_CHOICES
         : [...CALLIN_CHOICES, [p.cfg.callin_interval, `every ${p.cfg.callin_interval} minutes`]], p.cfg.callin_interval || '', { id: uid() });
     callin.addEventListener('change', () => { draft.callin_interval = callin.value; });
@@ -3687,19 +3967,21 @@ function phoneCards(p) {
                         isAdmin() ? h('button', { class: 'btn small', type: 'button', onclick: () => renamePhoneDialog(p) }, 'change…') : null),
                     h('div', { class: 'fhint' }, isAdmin() ? 'Set on the payphone during install. Change it here too if it changes there.'
                         : 'Set on the payphone during install. An admin changes it here if it changes there.')),
-                h('div', { class: 'field' }, h('label', { class: 'flabel', for: nameIn.id }, 'Name'), nameIn,
-                    h('div', { class: 'fhint' }, 'Only for you: it is shown here instead of the number. Saved with "save settings" below.')),
-                row('Model', type))),
+                h('div', { class: 'field' }, h('label', { class: 'flabel', for: nameIn.id }, 'Name'), nameIn, nameHint),
+                row('Model', type)),
+            isAdmin() ? h('div', { class: 'danger-zone' },
+                h('button', { class: 'btn small link', type: 'button', onclick: () => removePhone(p) }, 'remove this phone…'),
+                h('div', { class: 'fhint' }, 'Deletes its folder and its own settings. Its records stay in the database.')) : null),
         h('div', { class: 'card' },
             h('h3', null, 'Calling in'),
-            h('p', { class: 'section-note' }, 'The payphone calls the manager on this schedule to report calls and alarms. With "send updates when a payphone calls in" on (global → calling in & updates), it also picks up changed tables then.'),
+            h('p', { class: 'section-note' }, 'The payphone calls the manager on this schedule to report calls and alarms. With "send updates when a payphone calls in" on (manager → calling in & updates), it also picks up changed tables then.'),
             h('div', { class: 'fields' },
                 h('div', { class: 'field' }, h('label', { class: 'flabel', for: callin.id }, 'Call in'), callin,
                     h('div', { class: 'fhint' }, 'Manager default: -I, or every 12 hours.')),
                 h('div', { class: 'field' }, h('label', { class: 'flabel', for: retry.id }, 'Retry a failed call-in after (minutes)'), retry),
                 h('div', { class: 'field' }, h('label', { class: 'flabel', for: cdr.id }, 'Call in after this many calls'), cdr,
                     h('div', { class: 'fhint' }, 'It also calls in early once it holds this many call records (1–50).'))),
-            h('div', { class: 'btns', style: 'margin-top:1rem' }, h('button', { class: 'btn primary', type: 'button', onclick: save }, 'save settings'))),
+            h('div', { class: 'btns', style: 'margin-top:1rem' }, h('button', { class: 'btn primary', type: 'button', onclick: save }, 'save call-in settings'))),
         h('div', { class: 'card' },
             h('h3', null, 'Updates'),
             h('div', { class: 'fields' },
@@ -3715,9 +3997,6 @@ function phoneCards(p) {
             h('div', { class: 'btns' },
                 h('button', { class: 'btn', type: 'button', onclick: () => saveConfigDialog(p) }, 'save as a configuration…'),
                 h('button', { class: 'btn', type: 'button', disabled: !phones.configs.length, onclick: () => applyConfigDialog(null, p.id) }, 'apply a configuration…'))),
-        !isAdmin() ? null : h('div', { class: 'card' },
-            h('div', { class: 'btns' }, h('button', { class: 'btn danger', type: 'button', onclick: () => removePhone(p) }, 'remove this phone'),
-                h('span', { class: 'meta' }, 'Deletes its folder. Its records stay in the database.'))),
     ];
 }
 
@@ -3860,7 +4139,7 @@ function fileActions(e) {
         try { download(name, await serverRead(e.path)); } catch (err) { toast(err.message, 'error'); }
     } }, 'download'));
     acts.push(h('button', { class: 'btn small link', type: 'button', onclick: async () => {
-        if (!confirm(`Delete ${e.path}? This can't be undone.`)) return;
+        if (!await askConfirm(`Delete ${e.path}?\n\nThis can't be undone.`, 'delete it', { danger: true })) return;
         try { await api(`/api/delete?path=${enc(e.path)}`, { method: 'POST' }); toast(`deleted ${name}`); loadFiles(); }
         catch (err) { toast(`hmm, couldn't delete it: ${err.message}`, 'error'); }
     } }, 'delete'));
@@ -3930,14 +4209,14 @@ function generatorCard() {
         const j = await runTask(lines, g.title);
         if (!j) return;
         const made = [...j.text.matchAll(/(?:tables\/\d+\/)?mm_table_[0-9a-f]{2}\.bin/g)].length;
-        toast(j.exitCode === 0 && made ? 'done! the new tables are in the working folder — move them into tables/ from global → working folder' :
+        toast(j.exitCode === 0 && made ? 'done! the new tables are in the working folder — move them into tables/ from manager → working folder' :
             /No module named '([^']+)'/.test(j.text) ? 'Python is missing a package — press "install what they need"' :
             'finished — read the output to see how it went', j.exitCode === 0 && made ? 'ok' : 'info');
         loadFiles();
     };
     card.append(
         h('p', { class: 'section-note' }, `Runs with ${info.python} in the working folder. New tables appear in the working folder, ready to move into tables/ from `,
-            h('a', { href: '#', onclick: e => { e.preventDefault(); showView('global', 'files'); } }, 'working folder'), '.'),
+            h('a', { href: '#', onclick: e => { e.preventDefault(); showView('manager', 'files'); } }, 'working folder'), '.'),
         h('div', { class: 'fields' }, h('div', { class: 'field wide' }, h('label', { class: 'flabel', for: sel.id }, 'Generator'), sel)),
         h('p', { style: 'margin:0.75rem 0' }, g.about, g.links ? [' Data: ', ...g.links.flatMap(([t, u], i) => [i ? ', ' : '', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]), '.'] : ''),
         fields.length ? h('div', { class: 'fields' }, fields) : null,
@@ -4209,6 +4488,15 @@ function aboutTable(d) {
     return box;
 }
 
+let techOn = prefGet('mmTableEditor.tech') === 'on';
+function applyTech() {
+    document.body.classList.toggle('tech', techOn);
+    const btn = $('#tech-btn');
+    btn.textContent = `technical details: ${techOn ? 'on' : 'off'}`;
+    btn.setAttribute('aria-pressed', techOn ? 'true' : 'false');
+    prefSet('mmTableEditor.tech', techOn ? 'on' : 'off');
+}
+
 function applyHints() {
     document.body.classList.toggle('no-hints', !hintsOn);
     const btn = $('#hints-btn');
@@ -4329,8 +4617,8 @@ function renderHelp() {
         section('start', 'start here',
             h('ol', { class: 'steps' },
                 server
-                    ? h('li', null, h('strong', null, 'Set up mm_manager. '), 'Under ', helpLink('global → connection', () => showView('global', 'connection')),
-                        ', say how the payphone calls in (SIP or a modem), and under ', helpLink('numbers & codes', () => showView('global', 'numbers')), ' the number it dials.')
+                    ? h('li', null, h('strong', null, 'Set up mm_manager. '), 'Under ', helpLink('manager → connection', () => showView('manager', 'connection')),
+                        ', say how the payphone calls in (SIP or a modem), and under ', helpLink('numbers & codes', () => showView('manager', 'numbers')), ' the number it dials.')
                     : h('li', null, h('strong', null, 'Open your tables. '), 'Under ', helpLink('global → table files', () => showView('global', 'tablefiles')), ', press ', h('em', null, 'open folder'),
                         ' and choose the ', h('code', null, 'tables/'), ' folder next to mm_manager (the one with ', h('code', null, 'default/'), ' inside).'),
                 h('li', null, h('strong', null, 'Set what every phone gets. '), 'Under ', h('em', null, 'global'), ', the settings for every phone are grouped by what they do: display & messages, prices, free numbers and so on.'),
@@ -4349,16 +4637,16 @@ function renderHelp() {
                     ', then its settings group by group', server ? ', and what it reported (records)' : '', '. Each setting is marked ', h('span', { class: 'src shared' }, 'shared'), ' or ',
                     h('span', { class: 'src own' }, 'this phone only'), '. Tick two or more phones and press ', h('em', null, 'edit together'),
                     ' to change the same fields on all of them: each keeps its other settings.'),
-                h('li', null, h('strong', null, 'global: '), 'what every phone shares, with a switch to give one model of phone (coin, card-only…) its own version; mm_manager\'s options; the ',
-                    'control ROM list', server ? '; saved configurations; table generators that build local calling and area code tables from public data; the working folder' : '',
-                    '; and every table file, folder by folder', server ? '; and quitting the control panel' : '', '.'),
-                h('li', null, h('strong', null, 'manager: '), server
-                    ? ['start and stop mm_manager and watch its output, and read the records from every phone. It keeps running when you close the page; the button at the top shows its state. To change a setting, stop it, change it under global, start it again.']
-                    : ['the command line that starts mm_manager with your settings. Start ', h('code', null, 'mm_gui'), ' instead to get a start button, phone status and records.']),
+                h('li', null, h('strong', null, 'global: '), 'what every phone shares, with a switch to give one model of phone (coin, card-only…) its own version',
+                    server ? '; saved configurations; table generators that build local calling and area code tables from public data' : '',
+                    '; and every table file, folder by folder.'),
+                h('li', null, h('strong', null, 'manager: '), 'mm_manager itself: how payphones reach it (SIP or a modem), the number they dial, calling in, which tables it sends, logs and the control ROM list. ', server
+                    ? ['Start and stop it there and watch its output; read the records from every phone; and, for the control panel, updates, accounts, the working folder and quitting. mm_manager keeps running when you close the page; the button at the top shows its state. To change a setting, stop it, change it, start it again.']
+                    : ['And the command line that starts it with your settings. Start ', h('code', null, 'mm_gui'), ' instead to get a start button, phone status and records.']),
                 h('li', null, h('strong', null, 'help: '), 'this page.')),
             server ? h('p', null, h('strong', null, 'accounts: '), 'with none, anyone at this computer can use everything. An admin can add accounts under ',
-                isAdmin() ? helpLink('global → accounts', () => showView('global', 'accounts')) : h('em', null, 'global → accounts'),
-                ': then everyone signs in (your name is at the top, with sign out and change password). Admins can use everything. A user sees only the phones an admin gave them, and on each only what the admin ticked: its overview, its records, and each group of settings. Settings shared by every phone, mm_manager itself and the other global pages stay with admins.') : null,
+                isAdmin() ? helpLink('manager → accounts', () => showView('manager', 'accounts')) : h('em', null, 'manager → accounts'),
+                ': then everyone signs in (your name is at the top, with sign out and change password). Admins can use everything. A user sees only the phones an admin gave them, and on each only what the admin ticked: its overview, its records, and each group of settings. Settings shared by every phone, mm_manager itself and the manager pages stay with admins.') : null,
             server ? h('p', { class: 'meta' }, 'This page is served by ', h('code', null, 'mm_gui'), server.info && server.info.root ? [' from ', h('code', null, server.info.root)] : '',
                 server.accounts ? '. Everyone signs in, and mm_gui checks what each account may change.' : '. Only this computer can reach it, and only this page can use it.',
                 ' The SIP password goes to mm_manager without being saved anywhere; type it again after a reload.') : null),
@@ -4371,7 +4659,7 @@ function renderHelp() {
                 h('li', null, h('code', null, 'tables/default/'), ' — every phone (', h('em', null, 'all phones'), ' under global)')),
             h('p', null, 'So changing a setting on a phone saves a copy in its folder, and ', h('em', null, 'go back to the shared version'),
                 ' deletes that copy again. A page for all phones lists which phones get the file and which have their own. The folders can be changed under ',
-                helpLink('global → sending tables', () => showView('global', 'sending')), '.')),
+                helpLink('manager → sending tables', () => showView('manager', 'sending')), '.')),
         section('firmware', 'tables for your phone',
             h('p', null, 'mm_manager sends a different set of tables to each firmware generation (MTR). It prints the terminal type and firmware when a payphone calls in. Coin-only phones skip the card tables; card-only and desk phones skip coin validation; ',
                 h('code', null, '-s'), ' sends only the required tables.'),
@@ -4392,7 +4680,7 @@ function renderHelp() {
             }))),
         section('generated', 'made by mm_manager',
             h('p', null, 'These tables are built on every download instead of being read from files, so you change them with command-line options in ',
-                helpLink('global → sending tables', () => showView('global', 'sending')), '.'),
+                helpLink('manager → sending tables', () => showView('manager', 'sending')), '.'),
             h('ul', { class: 'gen-list' }, GENERATED.map(([id, code, name, how]) => h('li', null,
                 h('div', null, h('span', { class: 'badge paper' }, `${hexId(id)} ${code}`), ' ', h('strong', null, name)), h('div', { class: 'meta' }, how))))),
         section('safe', 'staying safe',
@@ -4407,7 +4695,8 @@ function renderHelp() {
                 h('li', null, 'Bytes: typing two hex digits moves to the next byte.'),
                 h('li', null, 'Maps: drag with a mouse or pen to paint; on touch screens, tap each exchange or use "set a range".'),
                 h('li', null, 'Copy an entry in one table and paste it into another table of the same kind.'),
-                h('li', null, 'Turn hints off with the "hints" button at the top once you know your way around.'),
+                h('li', null, 'Turn hints off in the "view" menu at the top once you know your way around. "technical details" there shows table codes, file names and spare bytes.'),
+                h('li', null, 'Ctrl+S (⌘S on a Mac) saves the table you are editing. "find a setting" at the top jumps to any setting by name.'),
                 h('li', null, 'During the tour, Esc ends it.'))),
         section('glossary', 'glossary',
             h('dl', { class: 'glossary' }, GLOSSARY.map(([t, d]) => [h('dt', null, t), h('dd', null, d)]))));
@@ -4419,36 +4708,75 @@ function renderHelp() {
  * Onboarding
  * ===================================================================== */
 
+/* The four things between a fresh install and a payphone that has called in (mm_gui, admins). */
+function setupSteps() {
+    const { fixes } = buildCommand();
+    const firstFix = section => { const x = fixes.find(f => f.section === section); return x ? x.key : null; };
+    const called = (phones.list || []).some(p => p.status && p.status.last_call);
+    return [
+        { what: 'Say how payphones reach the manager', more: 'SIP (a PBX or VoIP provider) or a serial modem',
+            done: !fixes.some(x => x.section === 'connection'), go: () => goToSetting('connection', firstFix('connection')) },
+        { what: 'Enter the number payphones dial', more: 'the primary NCC number, under numbers & codes',
+            done: !fixes.some(x => x.section !== 'connection'), go: () => { const x = fixes.find(f => f.section !== 'connection'); goToSetting(x ? x.section : 'numbers', x ? x.key : 'ncc1'); } },
+        { what: 'Start mm_manager', more: 'it keeps running when you close this page',
+            done: jobs.manager.running || called, go: () => { showView('manager', 'run'); if (!fixes.length && !jobs.manager.running) startManager(); }, label: 'start it' },
+        { what: 'Wait for a payphone to call in', more: 'it then shows up under phones by itself; or add it now with its terminal ID',
+            done: called, go: () => (phones.list && phones.list.length ? showView('phones') : addPhoneDialog()), label: phones.list && phones.list.length ? 'see phones' : 'add a phone' },
+    ];
+}
+const setupDone = () => setupSteps().every(x => x.done);
+
+/* The checklist, as a card (or bare, in the welcome). Steps already done are ticked; the next one has the button. */
+function setupCard({ compact = false, bare = false } = {}) {
+    const steps = setupSteps();
+    const next = steps.findIndex(x => !x.done);
+    const list = h('ol', { class: 'checklist', 'data-setup': '1' }, steps.map((x, i) => h('li', { class: x.done ? 'done' : i === next ? 'next' : '' },
+        h('span', { class: 'mark', 'aria-hidden': 'true' }, x.done ? '✓' : String(i + 1)),
+        h('span', { class: 'what' }, h('span', { class: 'sr-only' }, x.done ? 'done: ' : 'to do: '), x.what, compact ? null : h('span', { class: 'meta' }, x.more)),
+        x.done || bare ? null : h('button', { class: 'btn small' + (i === next ? ' primary' : ''), type: 'button', onclick: x.go }, x.label || (i === next ? 'do this' : 'go')))));
+    if (bare) return list;
+    return h('div', { class: 'card', style: 'margin-bottom:1.5rem' }, h('h3', null, 'getting started'),
+        compact ? null : h('p', { class: 'section-note' }, 'Four steps from here to a payphone that talks to this manager. Each ticks itself off.'), list);
+}
+
+/* Something a step depends on changed: draw the checklist again where it shows. */
+function setupChanged() {
+    if (document.querySelector('[data-setup]') && !$('#dialog').open) renderView();
+}
+
 function showWelcome() {
     const dlg = $('#dialog');
     prefSet('mmTableEditor.onboarded', '1');
     const go = fn => () => { dlg.close(); if (fn) fn(); };
+    const guided = server && isAdmin();
+    const first = guided ? setupSteps().find(x => !x.done) : null;
     dlg.replaceChildren(h('div', { class: 'welcome' },
         h('div', { class: 'overline' }, 'welcome'),
         h('h2', null, 'hi! let\'s get your payphone talking.'),
         server
-            ? h('p', null, 'This is your control panel for mm_manager, the program a Nortel Millennium payphone calls into. Everything happens here, with no terminal: edit the tables mm_manager sends (display messages, prices, free numbers, cards and more), start and stop mm_manager, see what payphones report, and run the tools.')
+            ? h('p', null, 'This is your control panel for mm_manager, the program a Nortel Millennium payphone calls into. Everything happens here, with no terminal: set up and start mm_manager, change what payphones get (display messages, prices, free numbers, cards and more), and see what they report.')
             : h('p', null, 'This page edits the tables mm_manager sends to a Nortel Millennium payphone: the messages on its display, prices, free numbers, cards and more. It also builds the command that starts mm_manager.'),
-        server
-            ? h('ol', { class: 'steps compact' },
-                h('li', null, 'Under ', h('em', null, 'global'), ', say how the payphone calls in (SIP or a modem) and the number it dials, and set what every phone gets.'),
-                h('li', null, 'Under ', h('em', null, 'manager'), ', press ', h('em', null, 'start mm_manager'), '.'),
-                h('li', null, 'Under ', h('em', null, 'phones'), ', see each payphone, what it reported, and anything that should be different for it alone.'))
-            : h('ol', { class: 'steps compact' },
-                h('li', null, 'Under ', h('em', null, 'global → table files'), ', open your ', h('code', null, 'tables/'), ' folder.'),
-                h('li', null, 'Change what every phone gets under ', h('em', null, 'global'), ', or what one phone gets under ', h('em', null, 'phones'), '.'),
-                h('li', null, 'Save. The payphone gets the new table the next time it downloads.')),
+        guided
+            ? setupCard({ bare: true })
+            : server
+                ? h('ol', { class: 'steps compact' },
+                    h('li', null, 'Under ', h('em', null, 'phones'), ', pick a payphone you look after.'),
+                    h('li', null, 'Change its settings, group by group, and save.'),
+                    h('li', null, 'It gets the new tables the next time it calls in.'))
+                : h('ol', { class: 'steps compact' },
+                    h('li', null, 'Under ', h('em', null, 'global → table files'), ', open your ', h('code', null, 'tables/'), ' folder.'),
+                    h('li', null, 'Change what every phone gets under ', h('em', null, 'global'), ', or what one phone gets under ', h('em', null, 'phones'), '.'),
+                    h('li', null, 'Save. The payphone gets the new table the next time it downloads.')),
         h('p', { class: 'meta' }, server
-            ? 'Only this computer can reach the control panel. Leave the mm_gui window open while you use it. New here? The tour takes about four minutes and uses practice tables.'
+            ? 'New here? The tour takes about four minutes and uses practice tables. It is in the "view" menu at the top any time, with hints and the theme.'
             : 'Nothing leaves your computer. New here? The tour takes about three minutes and uses practice tables.'),
         server ? null : h('p', { class: 'meta' }, 'Rather not use a terminal at all? Start ', h('code', null, 'mm_gui'), ' instead: it opens this page with buttons to run mm_manager too.'),
         h('div', { class: 'btns', style: 'justify-content:flex-start' },
-            h('button', { class: 'btn primary', type: 'button', onclick: go(startTour) }, 'show me around'),
-            server
-                ? h('button', { class: 'btn', type: 'button', onclick: go(() => showView('global', 'connection')) }, 'set up mm_manager')
-                : h('button', { class: 'btn', type: 'button', onclick: go(() => { showView('global', 'tablefiles'); openFolder(); }) }, 'open my tables'),
-            h('button', { class: 'btn link', type: 'button', onclick: go(() => showView('help')) }, 'read the guide'),
-            h('button', { class: 'btn link', type: 'button', onclick: go(null) }, 'skip'))));
+            guided && first
+                ? h('button', { class: 'btn primary', type: 'button', onclick: go(first.go) }, 'let\'s set it up')
+                : server ? null : h('button', { class: 'btn primary', type: 'button', onclick: go(() => { showView('global', 'tablefiles'); openFolder(); }) }, 'open my tables'),
+            h('button', { class: 'btn' + (guided && first || !server ? '' : ' primary'), type: 'button', onclick: go(startTour) }, 'show me around'),
+            h('button', { class: 'btn link', type: 'button', onclick: go(null) }, 'skip for now'))));
     dlg.showModal();
     dlg.querySelector('.btn.primary').focus();
 }
@@ -4476,7 +4804,7 @@ const ADMESS_AT = (i, key) => i * ADMESS_ENTRY.size + ADMESS_ENTRY.map[key].o;
 const TOUR_STEPS = [
     { title: 'welcome to the tour', body: 'We\'ve added a practice phone with three sample tables. Try anything: they only live in this tab, and saving them doesn\'t write a file. The page still works while the tour runs, so you\'ll press the real buttons.' },
     { before: () => { if (nav.view !== 'phones') showView('phones'); }, target: () => q('#tab-phones'), title: 'the rail',
-        body: 'Four places: phones, one by one; global, what every phone shares and how mm_manager runs; manager, to run it; and help.' },
+        body: 'Four places: phones, one by one; global, the settings every phone shares; manager, mm_manager itself: how payphones reach it, and running it; and help.' },
     { before: () => { if (nav.view !== 'phones') showView('phones'); }, target: () => q('[data-phone="practice"] .tree-btn'), title: 'pick a phone',
         body: 'Every payphone is listed by name or terminal ID, with a dot for how its last call went.', task: 'click "practice phone".',
         check: onPractice, auto: true, doIt: () => openPhone(PRACTICE_ID, 'overview') },
@@ -4529,21 +4857,27 @@ const TOUR_STEPS = [
         body: 'Most settings are the same for every phone, so they live under global. A phone only has its own when you change it on its page.', task: 'open "global".',
         check: () => nav.view === 'global', auto: true, doIt: () => showView('global') },
     { before: () => { if (nav.view !== 'global') showView('global'); }, target: () => q('[data-tour="global-tree"]'), title: 'global',
-        body: 'The same groups as on a phone, for all phones or for one model, and below them how mm_manager itself runs.',
-        task: 'open "numbers & codes".', check: () => nav.view === 'global' && nav.global === 'numbers', auto: true, doIt: () => showView('global', 'numbers') },
-    { before: () => { if (nav.view !== 'global' || nav.global !== 'numbers') showView('global', 'numbers'); }, target: () => q('[data-mgr="ncc1"]'), title: 'the number to call',
+        body: 'The same groups as on a phone, for all phones or for one model of phone, and below them tools for whole tables.' },
+    { target: () => q('#tab-manager'), title: 'the manager',
+        body: 'Everything about mm_manager itself lives here: how payphones reach it, the number they dial, and ' + (server ? 'starting and stopping it.' : 'the command that starts it.'),
+        task: 'open "manager".', check: () => nav.view === 'manager', auto: true, doIt: () => showView('manager', 'run') },
+    { before: () => { if (nav.view !== 'manager') showView('manager'); }, target: () => q('[data-tour="manager-tree"]'), title: 'its settings',
+        body: 'One page for each part of mm_manager\'s setup.',
+        task: 'open "Numbers & codes".', check: () => nav.view === 'manager' && nav.manager === 'numbers', auto: true, doIt: () => showView('manager', 'numbers') },
+    { before: () => { if (nav.view !== 'manager' || nav.manager !== 'numbers') showView('manager', 'numbers'); }, target: () => q('[data-mgr="ncc1"]'), title: 'the number to call',
         body: 'The primary NCC number is what the payphone dials to reach this manager. mm_manager writes it into every phone on every download. Your own settings come back when the tour ends.',
         task: 'type a number, e.g. 18005551234.', check: () => /^\d{1,15}$/.test(mgr.ncc1 || ''),
         doIt: () => setInput(q('[data-mgr="ncc1"] input'), '18005551234') },
-    { target: () => q('#tab-manager'), title: server ? 'running it' : 'your command',
-        body: server ? 'Start and stop mm_manager here, and watch its output.' : 'Here is the command that starts mm_manager with these settings.', task: 'open "manager".',
-        check: () => nav.view === 'manager', auto: true, doIt: () => showView('manager', 'run') },
+    { target: () => q('[data-manager="run"]'), title: server ? 'running it' : 'your command',
+        body: server ? 'Start and stop mm_manager here, and watch its output.' : 'Here is the command that starts mm_manager with these settings.', task: `open "${server ? 'Run mm_manager' : 'Command line'}".`,
+        before: () => { if (nav.view !== 'manager') showView('manager', 'numbers'); },
+        check: () => nav.view === 'manager' && nav.manager === 'run', auto: true, doIt: () => showView('manager', 'run') },
     { local: true, before: () => { if (nav.view !== 'manager') showView('manager', 'run'); }, target: () => q('[data-tour="command"]'), title: 'your command',
         body: 'Copy it and run it from the folder that holds mm_manager and tables/. (Start mm_gui instead, and this page gets a start button.)' },
     { server: true, before: () => { if (nav.view !== 'manager') showView('manager', 'run'); }, target: () => q('[data-tour="run"]'), title: 'start and stop',
         body: '"start mm_manager" runs it with your settings, and its output scrolls by here. It keeps running if you close this page; stop it here, or quit the control panel. The button at the top shows whether it is running. We won\'t start it now.' },
     { target: () => q('#tab-help'), title: 'that\'s the tour!',
-        body: 'Help has the full guide: which tables each firmware gets, what every table does, and a glossary. The dashed hints and table notes can be switched off with "hints" at the top.', last: true },
+        body: 'Help has the full guide: which tables each firmware gets, what every table does, and a glossary. The dashed hints and table notes can be switched off in the "view" menu at the top, where the tour lives too.', last: true },
 ].filter(st => (server ? !st.local : !st.server));
 
 const tour = { i: -1, timer: null, done: false, snap: null, autoTimer: null, mgrBefore: null };
@@ -4581,7 +4915,7 @@ function endTour(keepPractice = true) {
 }
 
 function tourKeys(e) {
-    if (e.key === 'Escape' && !$('#dialog').open) { e.preventDefault(); endTour(true); toast('tour ended — restart it any time from the top of the page', 'info'); }
+    if (e.key === 'Escape' && !$('#dialog').open) { e.preventDefault(); endTour(true); toast('tour ended — restart it any time from the view menu at the top, or from help', 'info'); }
 }
 
 function goStep(i) {
@@ -4684,18 +5018,38 @@ const saveNav = () => prefSet('mmTableEditor.nav', JSON.stringify({ ...nav, chec
 /* The page being shown: its scope (for source badges) and what to do after an edit. */
 const page = { scope: null, onEdit: null };
 
-const PHONE_SECTIONS = id => [['overview', 'overview'], ...SETTING_GROUPS.map(g => [g.key, g.title]), ...(server && id !== PRACTICE_ID ? [['records', 'records']] : [])]
+const PHONE_SECTIONS = id => [['overview', 'Overview'], ...SETTING_GROUPS.map(g => [g.key, g.title]), ...(server && id !== PRACTICE_ID ? [['records', 'Records']] : [])]
     .filter(([key]) => may(id, key));
 /* The rail buttons this account can use: a user only has their phones and help. */
 const viewsAllowed = () => isAdmin() ? VIEWS : ['phones', 'help'];
+/* global: what the phones get.  manager: mm_manager itself, and (with mm_gui) the control panel. */
 const GLOBAL_SECTIONS = () => [
     ['for every phone', SETTING_GROUPS.map(g => ['shared:' + g.key, g.title])],
-    ['mm_manager', [['connection', 'connection'], ['numbers', 'numbers & codes'], ['callin', 'calling in & updates'],
-        ['sending', 'sending tables'], ['logs', 'logs & debugging'], ['roms', 'rom versions']]],
-    ['this control panel', [...(server ? [['accounts', 'accounts'], ['configurations', 'saved configurations'], ['generate', 'make tables from public data'],
-        ['files', 'working folder']] : []), ['tablefiles', 'table files'], ...(server ? [['panel', 'about & quit']] : [])]],
+    ['whole tables', [...(server ? [['configurations', 'Saved configurations'], ['generate', 'Make tables from public data']] : []), ['tablefiles', 'Table files']]],
 ];
-const MANAGER_SECTIONS = () => server ? [['run', 'run mm_manager'], ['records', 'records from all phones'], ['updates', 'updates']] : [['run', 'command line']];
+const MANAGER_SECTIONS = () => [
+    ['mm_manager', [['run', server ? 'Run mm_manager' : 'Command line'], ['connection', 'Connection'], ['numbers', 'Numbers & codes'],
+        ['callin', 'Calling in & updates'], ['sending', 'Sending tables'], ['logs', 'Logs & debugging'], ['roms', 'ROM versions']]],
+    ...(server ? [['from the phones', [['records', 'Records from all phones']]],
+        ['this control panel', [['updates', 'Updates'], ['accounts', 'Accounts'], ['files', 'Working folder'], ['panel', 'About & quit']]]] : []),
+];
+/* Pages that were under global before 0.6.0: a saved place (or an old link) on one of them opens it under manager. */
+const MANAGER_PAGES = ['connection', 'numbers', 'callin', 'sending', 'logs', 'roms', 'accounts', 'files', 'panel'];
+function migrateNav() {
+    if (MANAGER_PAGES.includes(nav.global)) {
+        if (nav.view === 'global') { nav.view = 'manager'; nav.manager = nav.global; }
+        nav.global = 'shared:display';
+    }
+}
+migrateNav();
+
+/* A tree of headed groups of pages, as the global and manager panes have. */
+function groupTree(sections, current, go, attr) {
+    return h('ul', { class: 'tree' }, sections.map(([head, items]) => h('li', null,
+        h('div', { class: 'overline tree-head' }, head),
+        h('ul', { class: 'tree', style: 'margin:0;padding:0;border:0' }, items.map(([k, label]) => h('li', null,
+            treeBtn(label, k === current, () => go(k), { [attr]: k })))))));
+}
 
 /* Put the shared table list and editor back where they wait, before a page is cleared. */
 function park() {
@@ -4726,6 +5080,7 @@ function renderView() {
 }
 
 function showView(view, section) {
+    if (view === 'global' && MANAGER_PAGES.includes(section)) view = 'manager';
     if (!viewsAllowed().includes(view)) view = 'phones';
     nav.view = view;
     if (section) {
@@ -4836,7 +5191,7 @@ function renderPhonesView(host) {
     const p = phoneRecord(id);
     main.append(h('div', { class: 'page-head' },
         h('h1', null, phoneName(id)),
-        id !== PRACTICE_ID ? h('span', { class: 'badge paper' }, fmtTerm(id)) : null,
+        id !== PRACTICE_ID && phoneName(id) !== fmtTerm(id) ? h('span', { class: 'badge paper' }, fmtTerm(id)) : null,
         id !== PRACTICE_ID ? h('span', { class: 'badge paper', title: 'mm_manager learns the model when the phone first calls in' },
             scope.known ? `${TERM_MODELS[TERM_TYPE_MODEL[phoneType(id)]] || 'unknown'} · ${mtrName(scope.mtr)}` : 'model not reported yet') : null,
         p && p.pending ? h('span', { class: 'badge pink' }, 'update waiting') : null));
@@ -4860,6 +5215,7 @@ function noPhones() {
             h('div', { class: 'btns', style: 'margin-bottom:1.5rem' }, h('button', { class: 'btn', type: 'button', onclick: refreshMe }, 'refresh')),
             h('div', { html: BOOTH_SVG }));
     }
+    const steps = server && !setupDone() ? setupCard() : null;
     return h('div', { class: 'empty' },
         h('div', { class: 'bubble teal' },
             h('p', null, h('strong', null, 'no phones yet.')),
@@ -4867,15 +5223,15 @@ function noPhones() {
                 ? h('p', null, 'A payphone shows up here by itself the first time it calls in. To get ready before then, press ', h('em', null, 'add a phone'),
                     ' and key in its terminal ID: the 10-digit number set on the phone during install.')
                 : h('p', null, 'Open your ', h('code', null, 'tables/'), ' folder: each phone is a folder in it named after its 10-digit terminal ID.')),
-        h('div', { class: 'bubble yellow right' },
+        steps,
+        steps ? null : h('div', { class: 'bubble yellow right' },
             h('p', null, 'Settings every phone shares (messages, prices, free numbers…) are under ', h('strong', null, 'global'),
                 '. A phone only needs its own when it should be different.')),
         h('div', { class: 'btns', style: 'margin-bottom:1.5rem' },
-            server ? h('button', { class: 'btn primary', type: 'button', onclick: addPhoneDialog }, 'add a phone')
+            server ? h('button', { class: 'btn' + (steps ? '' : ' primary'), type: 'button', onclick: addPhoneDialog }, 'add a phone')
                 : h('button', { class: 'btn primary', type: 'button', onclick: openFolder }, 'open tables/ folder'),
-            h('button', { class: 'btn', type: 'button', onclick: () => showView('global', 'connection') }, 'set up mm_manager'),
             h('button', { class: 'btn link', type: 'button', onclick: startTour }, 'take the tour')),
-        h('div', { html: BOOTH_SVG }));
+        steps ? null : h('div', { html: BOOTH_SVG }));
 }
 
 /* A phone's settings, group by group: how many it has of its own, and how many it shares. */
@@ -4920,7 +5276,7 @@ function renderGroupPage(host, scope, g, key) {
     const addable = g.ids.filter(id => DEFS[id] && !ids.includes(id));
     const addRow = () => {
         if (!canAdd || !addable.length) return null;
-        const sel = selectEl([['', 'add a table…'], ...addable.map(id => [id, `${hexId(id)} · ${DEFS[id].name}`])], '', { 'aria-label': 'Add a table' });
+        const sel = selectEl([['', 'add a table…'], ...addable.map(id => [id, techOn ? `${hexId(id)} · ${DEFS[id].name}` : DEFS[id].name])], '', { 'aria-label': 'Add a table' });
         sel.classList.add('in', 'add-table');
         sel.title = scope.kind === 'phone' ? 'Adds it for this phone only' : scope.kind === 'shared' ? `Adds it for ${scope.folder === 'default' ? 'all phones' : modelLabel(scope.folder)}` : '';
         sel.addEventListener('change', async () => {
@@ -4965,14 +5321,14 @@ function renderGroupPage(host, scope, g, key) {
 function tablePicker(ids, current, pick, badge, badgeText, extra = null) {
     const name = t => DEFS[t] ? DEFS[t].name : `table ${hexId(t)}`;
     if (ids.length > 8) {
-        const sel = selectEl(ids.map(t => [t, `${name(t)} · ${hexId(t)} · ${badgeText(t)}`]), current, { 'aria-label': 'Table' });
+        const sel = selectEl(ids.map(t => [t, techOn ? `${name(t)} · ${hexId(t)} · ${badgeText(t)}` : `${name(t)} · ${badgeText(t)}`]), current, { 'aria-label': 'Table' });
         sel.classList.add('in', 'pick-table');
         sel.addEventListener('change', () => pick(+sel.value));
         return h('div', { class: 'table-picks', 'data-tour': 'table-picks' }, sel, badge(current), h('span', { class: 'meta' }, `${ids.length} tables`), extra);
     }
     return h('div', { class: 'table-picks', role: 'list', 'data-tour': 'table-picks' }, ids.map(t => h('div', { role: 'listitem', style: 'display:contents' },
         h('button', { class: 'table-pick', type: 'button', 'aria-current': t === current ? 'true' : 'false', 'data-table': hexId(t), onclick: () => pick(t) },
-            h('span', null, name(t)), h('span', { class: 'meta' }, hexId(t)), badge(t)))), extra);
+            h('span', null, name(t)), h('span', { class: 'meta tech-only' }, hexId(t)), badge(t)))), extra);
 }
 
 /* The note under an editor's title: whose table this is, and the way back to the shared one. */
@@ -5000,6 +5356,11 @@ function scopeNoteBody(f) {
             h('div', { class: 'btns' }, h('button', { class: 'btn small', type: 'button', onclick: () => dropOwn(f) }, 'go back to the shared version')));
     }
     const { uses, own } = usersOf(f);
+    if (!uses.length && !own.length) {
+        return h('p', { class: 'meta', style: 'margin:0.75rem 0 0' }, phoneIds().length
+            ? `None of the phones ${scope.folder === 'default' ? 'in the list' : `of this model`} gets this file yet.`
+            : `${scope.folder === 'default' ? 'Every phone' : `Every one of the ${modelLabel(scope.folder)}`} gets this once it calls in.`);
+    }
     return h('div', { class: 'notice row' },
         h('p', null, uses.length ? ['Sent to ', ...list(uses), '.'] : 'No phone in the list gets this file right now.',
             own.length ? [' ', ...list(own), own.length === 1 ? ' has its own version instead.' : ' have their own versions instead.'] : ''),
@@ -5011,7 +5372,7 @@ function scopeNoteBody(f) {
 const bulk = { tpl: null, tplKey: '', base: null };
 
 /* What several phones can be changed together in: only what the account may change on every one of them. */
-const bulkSections = ids => [['callin', 'calling in & updates'], ...SETTING_GROUPS.map(g => [g.key, g.title])]
+const bulkSections = ids => [['callin', 'Calling in & updates'], ...SETTING_GROUPS.map(g => [g.key, g.title])]
     .filter(([key]) => mayAll(ids, key === 'callin' ? 'overview' : key));
 
 function renderBulk(main) {
@@ -5127,7 +5488,7 @@ function bulkCallin(ids) {
             if (v && (!/^\d+$/.test(v) || +v < min || +v > max)) { toast(`${label}: ${min} to ${max}`, 'error'); return; }
         }
         const conf = (phones.configs || []).find(c => c.name === config.value);
-        if (conf && !confirm(`Apply "${conf.name}" to ${ids.length} phones? Its tables replace theirs.`)) return;
+        if (conf && !await askConfirm(`Apply "${conf.name}" to ${ids.length} phones?\n\nIts tables replace theirs.`, 'apply it')) return;
         let n = 0;
         try {
             for (const id of ids) {
@@ -5215,7 +5576,7 @@ function signedOut(quiet = false) {
 }
 
 async function signOut() {
-    if (state.files.some(f => !f.practice && isDirty(f)) && !confirm('You have unsaved table changes. Sign out anyway?')) return;
+    if (state.files.some(f => !f.practice && isDirty(f)) && !await askConfirm('Sign out without saving?\n\nYou have table changes you haven\'t saved.', 'sign out anyway', { danger: true })) return;
     await flushPrefs();
     try { await api('/api/logout', { method: 'POST' }); } catch (e) { /* signed out anyway */ }
     server.me = { ...server.me };   /* so signedOut() runs */
@@ -5255,7 +5616,7 @@ function accountMenu() {
     const me = server.me;
     const n = me.phones.length;
     openDialog(`signed in as ${me.name}`, h('div', { class: 'fields' },
-        h('p', { class: 'meta' }, me.admin ? 'An admin: you can use everything, and manage the accounts under global → accounts.'
+        h('p', { class: 'meta' }, me.admin ? 'An admin: you can use everything, and manage the accounts under manager → accounts.'
             : `You look after ${n} phone${n === 1 ? '' : 's'}.`),
         h('div', { class: 'btns', style: 'justify-content:flex-start;margin-top:0' },
             h('button', { class: 'btn', type: 'button', onclick: () => { $('#dialog').close(); signOut(); } }, 'sign out')),
@@ -5280,10 +5641,10 @@ async function loadAccounts() {
         accounts.list = r.accounts; accounts.error = '';
         server.phonesDir = r.phonesDir;
     } catch (e) { accounts.list = accounts.list || []; accounts.error = e.message; }
-    if (nav.view === 'global' && nav.global === 'accounts') renderView();
+    if (nav.view === 'manager' && nav.manager === 'accounts') renderView();
 }
 
-/* Tell mm_gui where the phone folders are (global → sending tables → table folder), so it can check users' changes. */
+/* Tell mm_gui where the phone folders are (manager → sending tables → table folder), so it can check users' changes. */
 async function syncPhonesDir() {
     if (!server || !server.accounts || !isAdmin() || server.phonesDir === tablesBase()) return;
     try {
@@ -5410,7 +5771,7 @@ function accountDialog(a, first = false) {
 }
 
 async function removeAccount(a) {
-    if (!confirm(`Delete the account ${a.name}? ${a.name} is signed out straight away.`)) return;
+    if (!await askConfirm(`Delete the account ${a.name}?\n\n${a.name} is signed out straight away.`, 'delete it', { danger: true })) return;
     try { await api(`/api/accounts/delete?name=${enc(a.name)}`, { method: 'POST' }); }
     catch (e) { toast(e.message, 'error'); return; }
     toast(`deleted ${a.name}`);
@@ -5428,6 +5789,7 @@ async function startSignedIn() {
     try { server.info = await api('/api/info'); }
     catch (e) { toast(e.message, 'error'); }
     if (isAdmin() && server.info && !server.info.manager) toast(`mm_manager isn't next to mm_gui in ${server.info.bindir}, so it can't be started from here`, 'error');
+    if (isAdmin()) { try { server.sipSaved = (await api('/api/sippass')).saved; } catch (e) { server.sipSaved = false; } }
     await syncPhonesDir();
     if (!state.files.some(f => !f.practice)) await openServerTables(true);
     if (isAdmin()) pollLoop();
@@ -5438,10 +5800,7 @@ async function startSignedIn() {
 function renderGlobalView(host) {
     const sections = GLOBAL_SECTIONS();
     if (!sections.some(([, items]) => items.some(([k]) => k === nav.global))) nav.global = 'shared:display';
-    const tree = h('ul', { class: 'tree' }, sections.map(([head, items]) => h('li', null,
-        h('div', { class: 'overline tree-head' }, head),
-        h('ul', { class: 'tree', style: 'margin:0;padding:0;border:0' }, items.map(([k, label]) => h('li', null,
-            treeBtn(label, k === nav.global, () => { nav.global = k; renderView(); }, { 'data-global': k })))))));
+    const tree = groupTree(sections, nav.global, k => { nav.global = k; renderView(); }, 'data-global');
     const main = h('div', null);
     host.append(h('div', { class: 'pane' }, h('div', { class: 'pane-nav' }, h('div', { class: 'card', 'data-tour': 'global-tree' }, tree)), main));
     const sec = nav.global;
@@ -5458,17 +5817,8 @@ function renderGlobalView(host) {
         return;
     }
     main.append(h('div', { class: 'page-head' }, h('h1', null, label)));
-    if (MGR_SECTIONS.includes(sec)) { mgrSection(main, sec); return; }
-    if (sec === 'roms') {
-        main.append(h('div', { id: 'view-roms' }));
-        if (server && !roms.rows.length && !roms.tried) { roms.tried = true; openRoms().then(renderRoms); } else renderRoms();
-        return;
-    }
-    if (sec === 'accounts') { main.append(accountsPage()); return; }
     if (sec === 'configurations') { main.append(configurationsPage()); return; }
     if (sec === 'generate') { main.append(h('div', { id: 'view-generate' })); renderGenerate(); return; }
-    if (sec === 'files') { tools.files = null; main.append(h('div', { id: 'view-files' })); renderFiles(); return; }
-    if (sec === 'panel') { main.append(h('div', { class: 'two-col' }, panelCard(), h('div'))); return; }
     if (sec === 'tablefiles') {
         if (!state.files.includes(state.current)) state.current = state.files.find(f => !f.practice) || state.files[0] || null;
         main.append(tip('Every table file, folder by folder, as mm_manager sees it. The phone and global pages are easier; this is for opening single files and for tables that fit nowhere else.'),
@@ -5480,12 +5830,10 @@ function renderGlobalView(host) {
 
 /* Without mm_gui: a phone is a folder in the open tables/ folder, named by its terminal ID. */
 function addLocalPhoneDialog() {
-    const idIn = h('input', { class: 'in', id: uid(), inputmode: 'numeric', maxlength: '10', placeholder: '4085551234' });
-    openDialog('add a phone', h('div', { class: 'fields' },
-        h('div', { class: 'field' }, h('label', { class: 'flabel', for: idIn.id }, 'Terminal ID'), idIn,
-            h('div', { class: 'fhint' }, `The 10-digit number keyed into the payphone when it was set up. Makes ${state.rootName}/<terminal ID>/ for its own tables.`))),
+    const tid = termIdInput('', 'Terminal ID', `The 10-digit number keyed into the payphone when it was set up. Makes ${state.rootName}/<terminal ID>/ for its own tables.`);
+    openDialog('add a phone', h('div', { class: 'fields' }, tid.wrap),
     'add it', async () => {
-        const id = idIn.value.trim();
+        const id = tid.value();
         if (!/^\d{10}$/.test(id)) return 'The terminal ID needs exactly 10 digits.';
         if (phoneIds().includes(id)) return `There is already a phone ${fmtTerm(id)}.`;
         try { await rootSubdir(id); } catch (e) { return `Couldn't make its folder: ${e.message}`; }
@@ -5519,30 +5867,60 @@ function configurationsPage() {
 
 function renderManagerView(host) {
     const sections = MANAGER_SECTIONS();
-    if (!sections.some(([k]) => k === nav.manager)) nav.manager = 'run';
+    const all = sections.flatMap(([, items]) => items);
+    if (!all.some(([k]) => k === nav.manager)) nav.manager = 'run';
     const main = h('div', null);
-    host.append(h('div', { class: 'pane' }, h('div', { class: 'pane-nav' }, h('div', { class: 'card' },
-        sectionTree(sections, nav.manager, k => { nav.manager = k; renderView(); }),
-        h('p', { class: 'meta', style: 'margin:0.75rem 0.25rem 0' }, 'Its settings are under ', h('a', { href: '#', onclick: e => { e.preventDefault(); showView('global', 'connection'); } }, 'global'), '.'))), main));
-    if (nav.manager === 'records') {
+    host.append(h('div', { class: 'pane' }, h('div', { class: 'pane-nav' }, h('div', { class: 'card', 'data-tour': 'manager-tree' },
+        groupTree(sections, nav.manager, k => { nav.manager = k; renderView(); }, 'data-manager'))), main));
+    const sec = nav.manager;
+    main.append(h('div', { class: 'page-head' }, h('h1', null, all.find(([k]) => k === sec)[1])));
+    if (sec === 'records') {
         if (records.terminal) Object.assign(records, { terminal: null, tables: null, offset: 0 });
-        main.append(h('div', { class: 'page-head' }, h('h1', null, 'records from all phones')), h('div', { id: 'view-records' }));
+        main.append(h('div', { id: 'view-records' }));
         renderRecords();
         return;
     }
-    if (nav.manager === 'updates') {
-        main.append(h('div', { class: 'page-head' }, h('h1', null, 'updates')), h('div', { id: 'view-updates' }));
+    if (sec === 'updates') {
+        main.append(h('div', { id: 'view-updates' }));
         renderUpdates(!upd.info);
         return;
     }
-    main.append(h('div', { class: 'page-head' }, h('h1', null, server ? 'run mm_manager' : 'command line')));
-    const { warn } = buildCommand();
-    const fix = warn.length ? h('div', { class: 'notice', style: 'margin:0 0 1.5rem' },
-        h('p', null, h('strong', null, 'Before you start: ')), h('ul', { class: 'warn-list' }, warn.map(w => h('li', null, w))),
-        h('div', { class: 'btns' }, h('button', { class: 'btn small', type: 'button', onclick: () => showView('global', /NCC|Access|Key card/.test(warn.join(' ')) && !/SIP|Replay/.test(warn.join(' ')) ? 'numbers' : 'connection') }, 'fix it in global'))) : null;
-    main.append(...[fix, h('div', { class: 'two-col' },
+    if (MGR_SECTIONS.includes(sec)) { mgrSection(main, sec); return; }
+    if (sec === 'roms') {
+        main.append(h('div', { id: 'view-roms' }));
+        if (server && !roms.rows.length && !roms.tried) { roms.tried = true; openRoms().then(renderRoms); } else renderRoms();
+        return;
+    }
+    if (sec === 'accounts') { main.append(accountsPage()); return; }
+    if (sec === 'files') { tools.files = null; main.append(h('div', { id: 'view-files' })); renderFiles(); return; }
+    if (sec === 'panel') { main.append(h('div', { class: 'two-col' }, panelCard(), h('div'))); return; }
+    renderRunPage(main);
+}
+
+/* Run mm_manager (or, without mm_gui, the command line): what still needs doing first, then the controls. */
+function renderRunPage(main) {
+    const { fixes } = buildCommand();
+    const fix = fixes.length ? h('div', { class: 'notice', style: 'margin:0 0 1.5rem' },
+        h('p', null, h('strong', null, server ? 'Before mm_manager can start: ' : 'Before the command will work: ')),
+        h('ul', { class: 'warn-list' }, fixes.map(x => h('li', null, h('button', { class: 'link-like', type: 'button', onclick: () => goToSetting(x.section, x.key) }, x.text))))) : null;
+    const steps = server && isAdmin() && !setupDone() ? setupCard({ compact: true }) : null;
+    main.append(...[steps, fix, h('div', { class: 'two-col' },
         server ? runCard() : commandCard(),
         server ? commandCard() : h('div', null, tip('Run this from the folder that holds mm_manager and tables/. Or start mm_gui instead: this page then gets a start button and much more.')))].filter(Boolean));
+}
+
+/* Open one of mm_manager's settings and put the cursor in it. */
+function goToSetting(section, key) {
+    showView('manager', section);
+    if (!key) return;
+    requestAnimationFrame(() => {
+        const el = document.querySelector(`[data-mgr="${key}"]`);
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        el.classList.remove('flash-field'); void el.offsetWidth; el.classList.add('flash-field');
+        const inp = el.querySelector('input, select');
+        if (inp) inp.focus({ preventScroll: true });
+    });
 }
 
 /* =====================================================================
@@ -5606,7 +5984,7 @@ async function installUpdate(x) {
     const how = upd.info.installer
         ? 'mm_gui downloads its installer and checks it. Restarting then closes the control panel and starts the installer.'
         : 'mm_gui downloads it, checks it, installs it over this one (keeping your tables, settings and records), and then restarts.';
-    if (!confirm(`Update mmumblephone ${upd.info.current} to ${x.version}?\n\n${how}\n\nThere is no going back to ${upd.info.current} from here afterwards.`)) return;
+    if (!await askConfirm(`Update mmumblephone ${upd.info.current} to ${x.version}?\n\n${how}\n\nThere is no going back to ${upd.info.current} from here afterwards.`, `update to ${x.version}`)) return;
     const j = jobs.update;
     j.text = '';
     try { await api(`/api/update/start?version=${enc(x.version)}`, { method: 'POST' }); }
@@ -5720,7 +6098,131 @@ function commandCard() {
                 try { await navigator.clipboard.writeText(out.textContent); toast('copied! paste it into a terminal'); }
                 catch (e) { toast('couldn\'t reach the clipboard; select the command and copy it by hand', 'error'); }
             } }, 'copy command'),
-            h('button', { class: 'btn link', type: 'button', onclick: () => showView('global', 'connection') }, 'change settings')));
+            h('button', { class: 'btn link', type: 'button', onclick: () => showView('manager', 'connection') }, 'change settings')));
+}
+
+/* ---- find a setting ---- */
+
+/* mm_manager's options, as the manager pages label them: [key, label, page]. */
+const MGR_FIELDS = [
+    ['link', 'How the payphone reaches the manager: SIP, serial modem or a transcript', 'connection'],
+    ['sipUser', 'SIP user / extension', 'connection'], ['sipHost', 'SIP registrar', 'connection'], ['sipHostPort', 'Registrar port', 'connection'],
+    ['sipPass', 'SIP password', 'connection'], ['authUser', 'SIP auth user', 'connection'], ['domain', 'SIP domain', 'connection'],
+    ['expires', 'Registration expiry', 'connection'], ['sipPort', 'Local SIP port', 'connection'], ['rtpPort', 'Local RTP port', 'connection'],
+    ['localIp', 'Advertised IP (NAT)', 'connection'], ['codec', 'Codec (PCMU, PCMA)', 'connection'], ['answerTone', 'Answer tone', 'connection'],
+    ['device', 'Modem device / serial port', 'connection'], ['baud', 'Modem baud rate', 'connection'], ['init', 'Modem init string', 'connection'],
+    ['replay', 'Replay a transcript file', 'connection'],
+    ['ncc1', 'Primary NCC number (the number payphones dial)', 'numbers'], ['ncc2', 'Secondary NCC number', 'numbers'],
+    ['access', 'Craft access code', 'numbers'], ['keycard', 'Desk terminal key card', 'numbers'],
+    ['callin', 'Payphones call in every (minutes)', 'callin'], ['retries', 'Resend a table that isn\'t acknowledged', 'callin'],
+    ['push', 'Send updates when a payphone calls in', 'callin'],
+    ['defaultDir', 'All-phones table folder', 'sending'], ['termDir', 'Table folder', 'sending'],
+    ['complete', 'Always send every table', 'sending'], ['minimal', 'Send only the required tables', 'sending'], ['rating', 'Rating test mode', 'sending'],
+    ['log', 'Transcript log', 'logs'], ['pcap', 'Packet capture', 'logs'], ['verbose', 'Detail (verbose)', 'logs'], ['udp', 'Stream packets to Wireshark', 'logs'],
+];
+
+/* Everything "find a setting" can find, for this account. */
+function findIndex() {
+    const out = [];
+    for (const id of phoneIds()) {
+        out.push({ label: phoneName(id), where: phoneName(id) === fmtTerm(id) ? 'a phone' : `a phone · ${fmtTerm(id)}`, words: id, go: () => openPhone(id, 'overview') });
+    }
+    if (!isAdmin()) return out;
+    const sectionLabel = (sections, k) => sections.flatMap(([, items]) => items).find(([x]) => x === k)[1];
+    for (const g of SETTING_GROUPS) {
+        out.push({ label: g.title, where: 'global · settings every phone shares', words: g.about, rank: 0, go: () => showView('global', 'shared:' + g.key) });
+        for (const id of g.ids) {
+            const d = DEFS[id];
+            if (!d) continue;
+            out.push({ label: d.name, where: `global → ${g.title}`, words: `${d.code} ${hexId(id)}`, rank: 1, go: () => openShared(id) });
+            const fields = [...(d.fields ? d.fields.fields : []), ...(d.head ? d.head.fields : []), ...(d.entry ? d.entry.fields : [])];
+            const seen = new Set();
+            for (const f of fields) {
+                if (!f.label || f.kind === 'group' || /^spare/i.test(f.key || '') || seen.has(f.label)) continue;
+                seen.add(f.label);
+                out.push({ label: f.label, where: `${d.name} · global → ${g.title}`, words: f.note || '', rank: 2, go: () => { openShared(id); focusField(f.key); } });
+            }
+        }
+    }
+    for (const [head, items] of GLOBAL_SECTIONS()) {
+        if (head === 'for every phone') continue;
+        for (const [k, label] of items) out.push({ label, where: 'global', go: () => showView('global', k) });
+    }
+    for (const [, items] of MANAGER_SECTIONS()) for (const [k, label] of items) out.push({ label, where: 'manager', go: () => showView('manager', k) });
+    const mgrSections = MANAGER_SECTIONS();
+    for (const [key, label, page] of MGR_FIELDS) out.push({ label, where: `manager → ${sectionLabel(mgrSections, page)}`, go: () => goToSetting(page, key) });
+    return out;
+}
+
+/* After a page is drawn, put the cursor in one of its fields. */
+function focusField(key) {
+    if (!key) return;
+    requestAnimationFrame(() => {
+        const el = document.querySelector(`#editor [data-key="${key}"]`);
+        if (!el) return;
+        el.scrollIntoView({ block: 'center' });
+        el.classList.remove('flash-field'); void el.offsetWidth; el.classList.add('flash-field');
+        const inp = el.querySelector('input, select');
+        if (inp) inp.focus({ preventScroll: true });
+    });
+}
+
+function findMatches(query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const scored = [];
+    for (const x of findIndex()) {
+        const label = x.label.toLowerCase(), all = `${label} ${x.where.toLowerCase()} ${(x.words || '').toLowerCase()}`;
+        if (!words.every(w => all.includes(w))) continue;
+        const score = (label.startsWith(words[0]) ? 0 : words.every(w => label.includes(w)) ? 1 : 2) * 10000 + (x.rank || 0) * 1000 + label.length;
+        scored.push([score, x]);
+    }
+    scored.sort((a, b) => a[0] - b[0]);
+    const seen = new Set();
+    return scored.map(([, x]) => x).filter(x => { const k = x.label + '|' + x.where; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
+}
+
+function initFinder() {
+    const input = $('#find-in'), box = $('#find-results');
+    let results = [], sel = 0;
+    const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const pickIt = i => { const x = results[i]; if (!x) return; close(); input.value = ''; input.blur(); x.go(); };
+    const draw = () => {
+        results = findMatches(input.value);
+        sel = Math.min(sel, Math.max(0, results.length - 1));
+        if (!input.value.trim()) { close(); return; }
+        box.replaceChildren(...(results.length ? results.map((x, i) => {
+            const b = h('button', { type: 'button', role: 'option', id: `find-opt-${i}`, 'aria-selected': i === sel ? 'true' : 'false', tabindex: '-1',
+                onmousedown: e => e.preventDefault(), onclick: () => pickIt(i) }, x.label, h('span', { class: 'meta' }, x.where));
+            return b;
+        }) : [h('div', { class: 'none' }, 'Nothing by that name. Try another word, e.g. "price", "coin" or "SIP".')]));
+        box.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        if (results.length) input.setAttribute('aria-activedescendant', `find-opt-${sel}`);
+    };
+    input.addEventListener('input', () => { sel = 0; draw(); });
+    input.addEventListener('focus', () => { if (input.value.trim()) draw(); });
+    input.addEventListener('blur', () => setTimeout(close, 150));
+    input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!results.length) return;
+            sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+            draw();
+            const opt = $(`#find-opt-${sel}`);
+            if (opt) opt.scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') { e.preventDefault(); pickIt(sel); }
+        else if (e.key === 'Escape') { input.value = ''; close(); input.blur(); }
+    });
+    /* "/" (when not typing somewhere) or Ctrl+K jumps to the search box. */
+    document.addEventListener('keydown', e => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+        if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+            if ($('#dialog').open || $('#confirm-dialog').open) return;
+            e.preventDefault();
+            input.focus();
+        }
+    });
 }
 
 /* ---- shell ---- */
@@ -5728,6 +6230,7 @@ function commandCard() {
 function renderAll() {
     renderSidebar();
     renderView();
+    drawUnsaved();
 }
 
 const THEMES = ['auto', 'light', 'dark'];
@@ -5739,7 +6242,10 @@ function applyPrefs() {
     const pass = mgr.sipPass;
     Object.assign(mgr, MGR_DEFAULTS, readMgr(), { sipPass: pass });
     Object.assign(nav, NAV_DEFAULTS, readNav(), { checked: nav.checked, bulk: nav.bulk });
+    migrateNav();
     hintsOn = prefGet('mmTableEditor.hints') !== 'off';
+    techOn = prefGet('mmTableEditor.tech') === 'on';
+    applyTech();
     aboutOpen = prefGet('mmTableEditor.about', '') === 'open';
     theme = readTheme();
     applyTheme(theme);
@@ -5804,13 +6310,22 @@ function init() {
     /* A setting changed in the last moment before a reload still gets to mm_gui. */
     window.addEventListener('pagehide', () => { if (prefSync.dirty.size) flushPrefs(true); });
 
-    $('#tour-btn').addEventListener('click', startTour);
+    const menu = $('#view-menu');
+    const closeMenu = () => { menu.open = false; };
+    $('#tour-btn').addEventListener('click', () => { closeMenu(); startTour(); });
     $('#hints-btn').addEventListener('click', () => {
         hintsOn = !hintsOn;
         applyHints();
-        toast(hintsOn ? 'hints are back on' : 'hints off — turn them back on at the top, or find everything in help', 'info');
+        toast(hintsOn ? 'hints are back on' : 'hints off — turn them back on in the view menu at the top, or find everything in help', 'info');
     });
+    $('#tech-btn').addEventListener('click', () => { techOn = !techOn; applyTech(); renderView(); });
+    document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) closeMenu(); });
+    menu.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); menu.querySelector('summary').focus(); } });
     applyHints();
+    applyTech();
+    $('#unsaved-btn').addEventListener('click', unsavedDialog);
+    document.addEventListener('keydown', saveShortcut);
+    initFinder();
 
     if (!fsAccess) $('#open-folder-btn').title = 'This browser opens folders read-only; saving downloads the files.';
     renderSidebar();

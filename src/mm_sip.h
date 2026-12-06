@@ -81,6 +81,14 @@ int        sip_ua_send_audio(sip_ua_t *ua, const int16_t *amp, int len);
 /* Returns non-zero if registered (or if registration is not configured.) */
 int        sip_ua_registered(const sip_ua_t *ua);
 
+/*
+ * Register once with cfg's registrar (from any free local port), print how it
+ * went, and unregister.  Returns 0 once registered, non-zero if the registrar
+ * refuses or doesn't answer within timeout_ms.  For "listen", only checks that
+ * a SIP port can be opened.
+ */
+int        sip_register_test(const sip_config_t *cfg, uint32_t timeout_ms);
+
 /* MD5 digest of a string as 32 hex digits (used for digest authentication.) */
 void       sip_md5_hex(const char *str, char out[33]);
 

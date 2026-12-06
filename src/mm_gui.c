@@ -1887,6 +1887,64 @@ static void api_prefs(request_t *req) {
     }
 }
 
+/*
+ * The SIP password, kept only when an admin ticks "remember it on this computer".
+ * It is written here (owner-only where the system allows), and never sent back
+ * to a browser: mm_gui hands it to mm_manager itself when a run doesn't bring one.
+ */
+#define SIP_PASS_FILE       ".mm_gui/sip_password"
+
+/* GET /api/sippass: {"ok":true,"saved":true|false}.  POST saves the body; an empty body forgets it. */
+static void api_sippass(request_t *req) {
+    if (strcmp(req->method, "GET") == 0) {
+        sbuf_t b = { 0 };
+
+        sb_puts(&b, is_file(SIP_PASS_FILE) ? "{\"ok\":true,\"saved\":true}" : "{\"ok\":true,\"saved\":false}");
+        respond_json(req, 200, &b);
+    } else if (strcmp(req->method, "POST") == 0) {
+        char tmp[PATH_LEN];
+
+        if (req->body_len == 0) {
+            (void)remove(SIP_PASS_FILE);
+            respond_ok(req);
+            return;
+        }
+        if (req->body_len >= 128 || strlen(req->body) != req->body_len || strpbrk(req->body, "\r\n")) {
+            respond_error(req, 400, "the password must be one line, shorter than 128 characters");
+            return;
+        }
+        snprintf(tmp, sizeof(tmp), "%s.new", SIP_PASS_FILE);
+        if (write_file(tmp, req->body, req->body_len) != 0) {
+            respond_error(req, 500, strerror(errno));
+            return;
+        }
+#ifndef _WIN32
+        (void)chmod(tmp, 0600);
+#endif /* _WIN32 */
+        (void)remove(SIP_PASS_FILE);     /* rename() won't replace a file on Windows */
+        if (rename(tmp, SIP_PASS_FILE) != 0) {
+            respond_error(req, 500, strerror(errno));
+            return;
+        }
+        respond_ok(req);
+    } else {
+        respond_error(req, 400, "use GET or POST");
+    }
+}
+
+/* The remembered SIP password, if a request to run mm_manager didn't bring one. */
+static void saved_sip_password(char *out, size_t size) {
+    size_t len  = 0;
+    char  *data = (char *)read_file(SIP_PASS_FILE, &len);
+
+    out[0] = '\0';
+    if (data && len < size) {
+        memcpy(out, data, len);
+        out[len] = '\0';
+    }
+    free(data);
+}
+
 /* An account went: so do its settings. */
 static void remove_prefs(const char *name) {
     char path[PATH_LEN];
@@ -2243,6 +2301,9 @@ static void api_run(request_t *req) {
     }
     argv[argc] = NULL;
 
+    if (req->sip_password[0] == '\0' && argv[0] == prog && strstr(prog, "mm_manager") != NULL) {
+        saved_sip_password(req->sip_password, sizeof(req->sip_password));
+    }
     err = job_start(job, argv, req->sip_password[0] ? "MM_SIP_PASSWORD" : NULL, req->sip_password);
     if (err) {
         respond_error(req, 409, err);
@@ -3577,6 +3638,8 @@ static void handle(request_t *req) {
         api_accounts_settings(req);
     } else if (strcmp(req->path, "/api/prefs") == 0) {
         api_prefs(req);
+    } else if (strcmp(req->path, "/api/sippass") == 0) {
+        api_sippass(req);
     } else if (strcmp(req->path, "/api/update") == 0 && is_get) {
         api_update_info(req);
     } else if (strcmp(req->path, "/api/update/start") == 0 && is_post) {
