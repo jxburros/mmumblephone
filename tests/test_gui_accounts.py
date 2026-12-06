@@ -265,5 +265,29 @@ class AccountsTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.work, ".mm_gui", "prefs", "user-bob.json")))
 
 
+    def test_the_sip_password_is_remembered_only_when_asked(self):
+        path = os.path.join(self.work, ".mm_gui", "sip_password")
+        self.assertEqual(self.call("GET", "/api/sippass")[1]["saved"], False)
+        self.assertEqual(self.call("POST", "/api/sippass", "two\nlines")[0], 400)
+        self.assertEqual(self.call("POST", "/api/sippass", "sekret")[0], 200)
+        self.assertEqual(self.call("GET", "/api/sippass")[1], {"ok": True, "saved": True})
+        with open(path) as f:
+            self.assertEqual(f.read(), "sekret")
+        if os.name == "posix":
+            self.assertEqual(os.stat(path).st_mode & 0o077, 0)
+        # Never handed back: not by the file API, not by /api/sippass.
+        self.assertEqual(self.call("GET", "/api/file?path=.mm_gui/sip_password")[0], 400)
+        self.assertNotIn(b"sekret", self.panel.request("GET", "/api/sippass", raw=True)[1])
+        # Admins only, once there are accounts.
+        admin = self.add_admin()
+        self.call("POST", "/api/accounts/save", f"name=bob\nrole=user\npassword=bobs password\nphone={MINE} overview", admin)
+        bob = self.login("bob", "bobs password")[1]["session"]
+        self.assertEqual(self.call("GET", "/api/sippass", session=bob)[0], 403)
+        self.assertEqual(self.call("POST", "/api/sippass", "", bob)[0], 403)
+        # Forgetting it removes the file.
+        self.assertEqual(self.call("POST", "/api/sippass", "", admin)[0], 200)
+        self.assertFalse(os.path.exists(path))
+        self.assertEqual(self.call("GET", "/api/sippass", session=admin)[1]["saved"], False)
+
 if __name__ == "__main__":
     unittest.main()

@@ -122,6 +122,8 @@ struct sip_ua {
     uint32_t           reg_cseq;
     uint64_t           next_register;
     sip_client_tx_t    reg_tx;
+    int                reg_failures;    /* Registrations refused, for sip_register_test() */
+    int                reg_timeouts;    /* Registrations the registrar didn't answer */
 
     /* Call */
     call_state_t       call_state;
@@ -921,6 +923,7 @@ static void handle_register_response(sip_ua_t *ua, const sip_msg_t *msg) {
             return;
         }
         fprintf(stderr, "SIP: Registration failed: authentication rejected (%d).\n", msg->status);
+        ua->reg_failures++;
         ua->registered = 0;
         ua->next_register = now + 60000;
         return;
@@ -970,6 +973,7 @@ static void handle_register_response(sip_ua_t *ua, const sip_msg_t *msg) {
     }
 
     fprintf(stderr, "SIP: Registration failed with status %d, retrying in 60 seconds.\n", msg->status);
+    ua->reg_failures++;
     ua->registered = 0;
     ua->reg_tx.auth_tries = 0;
     ua->next_register = now + 60000;
@@ -1700,6 +1704,15 @@ sip_ua_t *sip_ua_create(const sip_config_t *cfg, const sip_callbacks_t *cb, void
     }
 
     ua->contact_port = cfg->local_port;
+    if (cfg->local_port == 0) {
+        /* Port 0: the system picked one, so advertise that. */
+        struct sockaddr_in bound;
+        osal_socklen_t     blen = (osal_socklen_t)sizeof(bound);
+
+        if (getsockname(ua->sip_sock, (struct sockaddr *)&bound, &blen) == 0) {
+            ua->contact_port = ntohs(bound.sin_port);
+        }
+    }
 
     if (cfg->registrar[0] != '\0') {
         if (resolve_ipv4(cfg->registrar, cfg->registrar_port, &ua->registrar_addr) != 0) {
@@ -1769,6 +1782,53 @@ int sip_ua_registered(const sip_ua_t *ua) {
     return (ua->cfg.registrar[0] == '\0') || ua->registered;
 }
 
+int sip_register_test(const sip_config_t *cfg, uint32_t timeout_ms) {
+    sip_config_t test = *cfg;
+    sip_ua_t    *ua;
+    uint64_t     deadline;
+    int          result = 1;
+
+    /* Any free ports, so a running mm_manager (or anything else on 5060) is no obstacle. */
+    test.local_port = 0;
+    test.rtp_port   = 0;
+    ua              = sip_ua_create(&test, NULL, NULL);
+    fflush(stdout);
+    if (ua == NULL) {
+        printf("SIP test: failed: see the message above.\n");
+        return 1;
+    }
+    if (test.registrar[0] == '\0') {
+        printf("SIP test: OK: listening for direct calls works. There is no registrar to try.\n");
+        sip_ua_destroy(ua);
+        return 0;
+    }
+    printf("SIP test: registering as %s@%s with %s:%u...\n", test.user, test.domain, test.registrar, test.registrar_port);
+    fflush(stdout);
+    deadline = osal_time_ms() + timeout_ms;
+    while (osal_time_ms() < deadline) {
+        sip_ua_poll(ua, 100);
+        if (ua->registered) {
+            printf("SIP test: OK: registered. Payphones can reach this manager through %s.\n", test.registrar);
+            result = 0;
+            break;
+        }
+        if (ua->reg_failures) {
+            fflush(stderr);
+            printf("SIP test: failed: the registrar refused the registration (see above). Check the user, password and domain.\n");
+            break;
+        }
+        if (ua->reg_timeouts) break;
+    }
+    if ((result != 0) && !ua->reg_failures) {
+        fflush(stderr);
+        printf("SIP test: failed: no answer from %s:%u. Check the registrar's name and port, and that this computer can reach it.\n",
+               test.registrar, test.registrar_port);
+    }
+    fflush(stdout);
+    sip_ua_destroy(ua);
+    return result;
+}
+
 void sip_ua_poll(sip_ua_t *ua, uint32_t timeout_ms) {
     fd_set rfds;
     struct timeval tv;
@@ -1827,6 +1887,7 @@ void sip_ua_poll(sip_ua_t *ua, uint32_t timeout_ms) {
         if (ua->registered || (ua->next_register == 0)) {
             fprintf(stderr, "SIP: Registrar %s not responding, retrying in 30 seconds.\n", ua->cfg.registrar);
         }
+        ua->reg_timeouts++;
         ua->registered = 0;
         ua->next_register = now + 30000;
     }

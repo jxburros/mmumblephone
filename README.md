@@ -53,13 +53,23 @@ Start **`mm_gui`** and it opens the table editor in your web browser, with every
 A rail on the left has four places:
 
 * **phones**: every payphone, by its terminal ID. Pick one for its *overview* (name, ID, how often it calls in, whether its last update went through, saved configurations), its settings grouped by what they do (display & messages, features & hours, prices, free/blocked/speed-dial numbers, local & long distance, cards & carriers, coins & cash box, advanced), and its *records*. Each setting is marked *shared* or *this phone only*: change a shared one here and the phone gets its own copy, which *go back to the shared version* removes again. Tick two or more phones and press *edit together* to change the same fields on all of them, or their call-in schedule, while each keeps its other settings. See [several payphones](#several-payphones-updates-and-call-ins).
-* **global**: the same setting groups for every phone, with a switch to give one model (coin, card-only, desk…) its own version, and a list of which phones get each file. Then mm_manager's own options (connection, with a serial modem scan; numbers & codes; calling in & updates; sending tables; logs), the control ROM list (`config/control_rom_versions.csv`), saved configurations, the Python table generators, the working folder (download, upload, delete, turn a `.dlog` transcript into a `.pcap`), every table file folder by folder, and *quit the control panel*.
-* **manager**: start and stop mm_manager and watch its output, the records from every phone, read from `mm_manager.db`, and [updates](#updates). It keeps running when you close the page; the button at the top shows whether it is running.
+* **global**: the same setting groups for every phone, with a switch to give one model (coin, card-only, desk…) its own version, and a list of which phones get each file. Below them, tools for whole tables: saved configurations, the Python table generators, and every table file folder by folder.
+* **manager**: mm_manager itself. *Run mm_manager* starts and stops it and shows its output; it keeps running when you close the page, and the button at the top shows whether it is running. Next to it are its options: connection (SIP, with *test the connection*, or a serial modem, with a modem scan), numbers & codes, calling in & updates, sending tables, logs, and the control ROM list (`config/control_rom_versions.csv`). Then the records from every phone, read from `mm_manager.db`, and the control panel's own pages: [updates](#updates), [accounts](#accounts-admins-and-users), the working folder (download, upload, delete, turn a `.dlog` transcript into a `.pcap`), and *quit the control panel*.
 * **help**: the guide.
 
 With [accounts](#accounts-admins-and-users) on, a user only gets **phones** (just the ones given to them) and **help**.
 
-The welcome screen, tour and help tab cover all of this.
+The welcome screen, tour and help tab cover all of this. On a first start, the welcome screen has a four-step checklist (how payphones reach the manager, the number they dial, starting mm_manager, the first call-in) that ticks itself off; it stays on the *phones* and *Run mm_manager* pages until every step is done. *start mm_manager* stays greyed out while something it needs is missing, and each missing item is a link to the field that fixes it.
+
+Along the top:
+
+* **find a setting** searches every setting, table, page and phone by name (press `/` or Ctrl+K to get there) and jumps straight to it.
+* **● 2 unsaved** appears while tables have changes that aren't saved: it lists them, with *save them all*. Ctrl+S (⌘S on a Mac) saves the table on screen. Closing the tab with unsaved changes asks first.
+* **view** holds the tour, hints on or off, *technical details* (table codes such as `0x49`, file names and sizes, manual page numbers, spare bytes and table headers, all hidden by default) and the colour theme.
+
+On a narrow screen (a phone or a small tablet) the four places move to a bar along the bottom.
+
+**The SIP password.** By default it is kept only in the browser tab, and typed again after the tab is closed. An admin can tick *remember it on this computer* under manager → connection: `mm_gui` then keeps it in `.mm_gui/sip_password` in the working folder (readable only by your user account on macOS and Linux; on Windows, by whoever can read the working folder), hands it to mm_manager itself when it is started without one, and never sends it back to a browser. Unticking it deletes the file.
 
 `mm_gui` finds its files by itself: the working folder (the one with `tables/` and `config/`, where mm_manager runs and keeps `mm_manager.db`) is the current folder, `../share/mm_manager` in a release, or the source checkout. If that folder can't be written to, as when installed in Program Files, `mm_gui` works in `Documents\mmumblephone` (`~/mmumblephone` on macOS and Linux) instead, starting from a copy of the installed tables and config. Uninstalling or upgrading leaves that folder alone. mm_manager and the other tools must be next to `mm_gui`. Options:
 
@@ -91,7 +101,7 @@ Installed with the Windows installer (in Program Files), `mm_gui` downloads and 
 
 ### Accounts: admins and users
 
-With no accounts, the control panel works as above: anyone at the computer it runs on can use all of it. To share it, add accounts under **global → accounts**. The first account must be an admin; once it is saved, everyone signs in.
+With no accounts, the control panel works as above: anyone at the computer it runs on can use all of it. To share it, add accounts under **manager → accounts**. The first account must be an admin; once it is saved, everyone signs in.
 
 * An **admin** can use everything, and manages the accounts.
 * A **user** sees only the phones an admin gave them. For each phone, the admin ticks what the user may do there: its *overview* (name, call-in schedule, sending every table at the next call), its *records*, and each group of settings (display & messages, features & hours, prices, numbers, local & long distance, cards & carriers, coins & cash box, advanced). A user's change to a shared setting gives that phone its own copy, as for an admin; the shared versions themselves, mm_manager's options, starting and stopping mm_manager, saved configurations, the other phones and their records are admin-only. Adding, removing or renumbering phones is too, and a phone keeps its users when an admin changes its terminal ID.
@@ -131,6 +141,12 @@ The `-n` NCC number(s) must be the number the payphone dials to reach the SIP nu
 | `answer_tone` | 2225 | Answer tone: 2225 Hz (Bell) or 2100 Hz (V.25) |
 
 Example: `-S "1000:secret@192.168.1.10;port=5070;rtp_port=12000;codec=pcmu"`
+
+To check the settings without waiting for a payphone, add `-T`: mm_manager registers once (from any free local port, so it can run next to another program on 5060), prints whether the registrar accepted it, refused it (a wrong user, password or domain) or didn't answer within about 30 seconds, signs off again and exits with 0 only on success. The control panel's *test the connection* button runs exactly this.
+
+```
+mm_manager -S "1000@pbx.example.com" -T
+```
 
 The modem init string (`-i`) is still accepted. The virtual modem answers after `S0` rings (default 1), hangs up when DTR drops, and ignores other settings. `-v` prints extra detail, and `-vv` also prints SIP messages.
 

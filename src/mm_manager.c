@@ -283,7 +283,7 @@ uint8_t table_list_mtr17_intl[] = {
     0                         /* End of table list */
 };
 
-const char cmdline_options[] = "a:b:cDd:e:f:hI:i:k:l:mn:p:qR:rS:st:Uuvw";
+const char cmdline_options[] = "a:b:cDd:e:f:hI:i:k:l:mn:p:qR:rS:sTt:Uuvw";
 
 /* Default communication parameters, may be overridden during compile. */
 #ifndef DEFAULT_BAUD_RATE
@@ -345,6 +345,7 @@ int main(int argc, char *argv[]) {
     char  key_card_number_str[11];
     int   quiet = 0;
     int   detect_only = 0;
+    int   sip_test = 0;
     int   status;
     int   retries;
     int   betest = 1;
@@ -580,6 +581,9 @@ int main(int argc, char *argv[]) {
                 mm_context->connection.proto.use_modem = TRUE;
                 mm_context->test_mode = FALSE;
                 break;
+            case 'T':
+                sip_test = 1;
+                break;
             case 's':
                 printf("NOTE: Using minimum required table list for download.\n");
                 mm_context->minimal_table_set = 1;
@@ -633,6 +637,19 @@ int main(int argc, char *argv[]) {
 
         mm_shutdown(mm_context);
         return (found > 0) ? 0 : -ENODEV;
+    }
+
+    if (sip_test) {
+        int failed;
+
+        if (mm_context->connection.sip_config == NULL) {
+            fprintf(stderr, "Error: -T tests the SIP settings given with -S.\n");
+            mm_shutdown(mm_context);
+            return -EINVAL;
+        }
+        failed = sip_register_test(mm_context->connection.sip_config, 40000);
+        mm_shutdown(mm_context);
+        return failed ? -EIO : 0;
     }
 
     printf("Default Table directory: %s\n",                         mm_context->default_table_dir);
@@ -2321,9 +2338,9 @@ time_t mm_time(int test_mode, time_t *rawtime) {
 }
 
 static void mm_display_help(const char *name, FILE *stream) {
-    /* "a:b:cDd:e:f:hI:i:k:l:mn:p:qR:rS:st:Uuvw" */
+    /* "a:b:cDd:e:f:hI:i:k:l:mn:p:qR:rS:sTt:Uuvw" */
     fprintf(stream,
-        "usage: %s [-vhmqDU] [-f <filename>] [-i \"modem init string\"] [-l <logfile>] [-p <pcapfile>] [-a <access_code>] [-k <key_code>] [-n <ncc_number>] [-d <default_table_dir] [-t <term_table_dir>] [-u <port>] [-S <sip_config>] [-R <retries>] [-I <minutes>]\n",
+        "usage: %s [-vhmqDTU] [-f <filename>] [-i \"modem init string\"] [-l <logfile>] [-p <pcapfile>] [-a <access_code>] [-k <key_code>] [-n <ncc_number>] [-d <default_table_dir] [-t <term_table_dir>] [-u <port>] [-S <sip_config>] [-R <retries>] [-I <minutes>]\n",
         name);
     fprintf(stream,
             "\t-a <access_code> - Craft 7-digit access code (default: CRASERV)\n" \
@@ -2351,6 +2368,7 @@ static void mm_display_help(const char *name, FILE *stream) {
             "\t     Options: port, rtp_port, expires, auth_user, domain, local_ip, codec=pcmu|pcma,\n" \
             "\t     answer_tone=2225|2100.  The password may also be given in MM_SIP_PASSWORD.\n" \
             "\t-s - Download only minimum required tables to terminal.\n" \
+            "\t-T - test: register once with the SIP settings given with -S, say whether it worked, and exit.\n" \
             "\t-t <term_table_dir> - terminal-specific table directory.\n" \
             "\t-U - When a terminal calls in and has new tables waiting (or a failed update to retry), send them.\n" \
             "\t-u <port> - Send packets as UDP to <port>.\n" \

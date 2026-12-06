@@ -350,7 +350,7 @@ Compile `mm_manager` with Microsoft Visual Studio with CMake 3.25 or later (Visu
 
 
 ```
-usage: mm_manager [-vhmqDU] [-f <filename>] [-i "modem init string"] [-l <logfile>] [-p <pcapfile>] [-a <access_code>] [-k <key_code>] [-n <ncc_number>] [-d <default_table_dir] [-t <term_table_dir>] [-u <port>] [-S <sip_config>] [-R <retries>] [-I <minutes>]
+usage: mm_manager [-vhmqDTU] [-f <filename>] [-i "modem init string"] [-l <logfile>] [-p <pcapfile>] [-a <access_code>] [-k <key_code>] [-n <ncc_number>] [-d <default_table_dir] [-t <term_table_dir>] [-u <port>] [-S <sip_config>] [-R <retries>] [-I <minutes>]
         -a <access_code> - Craft 7-digit access code (default: CRASERV)
         -b <baudrate> - Modem baud rate, in bps.  Defaults to 19200.
         -c - Always download complete table set.
@@ -376,6 +376,7 @@ usage: mm_manager [-vhmqDU] [-f <filename>] [-i "modem init string"] [-l <logfil
              Options: port, rtp_port, expires, auth_user, domain, local_ip, codec=pcmu|pcma,
              answer_tone=2225|2100.  The password may also be given in MM_SIP_PASSWORD.
         -s - Download only minimum required tables to terminal.
+        -T - test: register once with the SIP settings given with -S, say whether it worked, and exit.
         -t <term_table_dir> - terminal-specific table directory.
         -U - When a terminal calls in and has new tables waiting (or a failed update to retry), send them.
         -u <port> - Send packets as UDP to <port>.
